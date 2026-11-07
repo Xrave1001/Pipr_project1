@@ -1,0 +1,33 @@
+import pytest
+from Accounting_system_project1 import *
+
+
+
+
+
+
+
+def test_class_company_usual():
+    name = "Top IT Services"
+    tax = "tax scale"
+    income = 10000
+    costs = 3000
+    
+    Company1 = Company(name, tax, income, costs)
+    assert repr(Company1) == f'This is {name}. Paying tax:{tax}. With income:{income}. With costs:{costs}'
+
+
+def test_class_accounting_system_tax_type_flat_rate():
+    name = "Top IT Services"
+    tax = "flat rate"
+    income = 10000
+    costs = 3000
+    Company1 = Company(name, tax, income, costs)
+    my_account_sys = AccountingSystem([Company1])
+    assert my_account_sys.final_tax() == 1330
+
+
+
+
+    
+

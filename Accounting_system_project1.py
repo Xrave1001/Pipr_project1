@@ -1,14 +1,21 @@
 
 class Company:
-    def __init__(self, name, income, cost):
+    def __init__(self, name:String, tax:String, income: int | float, cost: int | float) :
         self.name = name
         self.income = income
         self.cost = cost
+        self.taxation_type = tax
         self.taxation = 0
+    def __repr__(self):
+        return f'This is {self.name}. Paying tax:{self.taxation_type}. With income:{self.income}. With costs:{self.cost}'
 
 
 class AccountingSystem:
+
     def __init__(self, all_companies):
-        self.compa =  all_companies
+        self.all_companies = all_companies
+
+    
+
         
 
