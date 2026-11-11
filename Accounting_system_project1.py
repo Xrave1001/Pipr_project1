@@ -13,8 +13,10 @@ class Company:
     :param tax_val: amount of tax company has yet to pay
     :type income: int
     """
-    def __init__(self, name: String, tax_type: String, income: int , cost: int, tax_val = 0 ):
-        if not name or not tax_type or income < 0 or cost < 0:
+    def __init__(self, name: String, tax_type: String, income: int , cost: int, tax_val=0):
+        if not name or income < 0 or cost < 0:
+            raise ValueError
+        if tax_type not in ["flat rate", "lump-sum (10%)", "lump-sum (15%)", "lump-sum (17%)", "tax scale"]:
             raise ValueError
         self._name = name
         self._income = income
@@ -36,7 +38,6 @@ class AccountingSystem:
         if tax == "flat rate":
             tax_cost = (income - costs) * 19
             tax_cost = tax_cost // 100
-            #wynik w groszach
             return tax_cost
 
     
