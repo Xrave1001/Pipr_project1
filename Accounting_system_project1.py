@@ -19,10 +19,25 @@ class Company:
         if tax_type not in ["flat rate", "lump-sum (10%)", "lump-sum (15%)", "lump-sum (17%)", "tax scale"]:
             raise ValueError
         self._name = name
+        self._taxation_type = tax_type
         self._income = income
         self._cost = cost
-        self._taxation_type = tax_type
         self._taxation = tax_val
+
+    def name(self):
+        return self._name
+
+    def tax_type(self):
+        return self._taxation_type
+    
+    def income(self):
+        return self._income
+
+    def costs(self):
+        return self._cost
+
+    def tax(self):
+        return self._taxation
 
     def __repr__(self):
         return f'This is {self._name}. Paying tax_type:{self._taxation_type}. With income:{self._income}. With costs:{self._cost}. With tax:{self._taxation}'

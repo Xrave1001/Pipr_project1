@@ -53,7 +53,7 @@ def test_class_company_get():
     income = 10000
     costs = 3000
     tax = 1000
-    Company1 = Company(name, tax, income, costs)
+    Company1 = Company(name, tax_type, income, costs, tax)
     assert Company1.name() == name
     assert Company1.tax_type() == tax_type
     assert Company1.income() == income
