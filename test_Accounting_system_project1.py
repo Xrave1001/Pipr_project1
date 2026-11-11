@@ -16,39 +16,36 @@ def test_class_create_company_unusual_name():
     tax = "tax scale"
     income = 10000
     costs = 3000
-    Company1 = Company(name, tax, income, costs)
     with pytest.raises(ValueError):
-        Company1.get_name()
+        Company1 = Company(name, tax, income, costs)
 
 
 def test_class_create_company_unusual_tax():
-    name = ""
-    tax = "tax scale"
+    name = "IT services"
+    tax = ""
     income = 10000
     costs = 3000
-    Company1 = Company(name, tax, income, costs)
     with pytest.raises(ValueError):
-        Company1.get_tax()
+        Company1 = Company(name, tax, income, costs)
 
 
 def test_class_create_company_unusual_income():
-    name = ""
+    name = "Top IT Services"
     tax = "tax scale"
-    income = 10000
+    income = -10000
     costs = 3000
-    Company1 = Company(name, tax, income, costs)
     with pytest.raises(ValueError):
-        Company1.get_income()
+        Company1 = Company(name, tax, income, costs)
 
 
 def test_class_create_company_unusual_costs():
-    name = ""
+    name = "Top IT Services"
     tax = "tax scale"
     income = 10000
-    costs = 3000
+    costs = -3000
     Company1 = Company(name, tax, income, costs)
     with pytest.raises(ValueError):
-        Company1.get_costs()
+        Company1 = Company(name, tax, income, costs)
 
 
 
