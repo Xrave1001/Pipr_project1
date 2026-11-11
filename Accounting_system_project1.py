@@ -1,13 +1,29 @@
 
 class Company:
-    def __init__(self, name: String, tax: String, income: int , cost: int ) :
-        self.name = name
-        self.income = income
-        self.cost = cost
-        self.taxation_type = tax
-        self.taxation = 0
+    """
+    Class Company. Contains attributes:
+    :param name: company's name
+    :type name: str
+    :param tax_type: tax type company is paying
+    :type tax_type: str
+    :param income: company's income
+    :type income: int
+    :param cost: company's cost
+    :type cost: int
+    :param tax_val: amount of tax company has yet to pay
+    :type income: int
+    """
+    def __init__(self, name: String, tax_type: String, income: int , cost: int, tax_val = 0 ):
+        if not name or not tax_type or income < 0 or cost < 0:
+            raise ValueError
+        self._name = name
+        self._income = income
+        self._cost = cost
+        self._taxation_type = tax_type
+        self._taxation = tax_val
+
     def __repr__(self):
-        return f'This is {self.name}. Paying tax:{self.taxation_type}. With income:{self.income}. With costs:{self.cost}'
+        return f'This is {self._name}. Paying tax_type:{self._taxation_type}. With income:{self._income}. With costs:{self._cost}. With tax:{self._taxation}'
 
 
 class AccountingSystem:

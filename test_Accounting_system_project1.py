@@ -1,14 +1,15 @@
 import pytest
-from Accounting_system_project1 import Company
+from Accounting_system_project1 import Company, AccountingSystem
 
 
 def test_class_create_company_usual():
     name = "Top IT Services"
-    tax = "tax scale"
+    tax_type = "tax scale"
     income = 10000
     costs = 3000
-    Company1 = Company(name, tax, income, costs)
-    assert repr(Company1) == f'This is {name}. Paying tax:{tax}. With income:{income}. With costs:{costs}'
+    tax = 1000
+    Company1 = Company(name, tax_type, income, costs, tax)
+    assert repr(Company1) == f'This is {name}. Paying tax_type:{tax_type}. With income:{income}. With costs:{costs}. With tax:{tax}'
 
 
 def test_class_create_company_unusual_name():
@@ -38,12 +39,11 @@ def test_class_create_company_unusual_income():
         Company1 = Company(name, tax, income, costs)
 
 
-def test_class_create_company_unusual_costs():
+def test_class_create_company_unusual_cost():
     name = "Top IT Services"
     tax = "tax scale"
     income = 10000
-    costs = -3000
-    Company1 = Company(name, tax, income, costs)
+    costs = -9999
     with pytest.raises(ValueError):
         Company1 = Company(name, tax, income, costs)
 
