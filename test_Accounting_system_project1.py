@@ -14,38 +14,39 @@ def test_class_create_company_usual():
 
 def test_class_create_company_unusual_name():
     name = ""
-    tax = "tax scale"
+    tax_type = "tax scale"
     income = 10000
     costs = 3000
     with pytest.raises(ValueError):
-        Company1 = Company(name, tax, income, costs)
+        Company1 = Company(name, tax_type, income, costs)
 
 
 def test_class_create_company_unusual_tax():
     name = "IT services"
-    tax = "not a tax scale"
+    tax_type = "not a tax scale"
     income = 10000
     costs = 3000
     with pytest.raises(ValueError):
-        Company1 = Company(name, tax, income, costs)
+        Company1 = Company(name, tax_type, income, costs)
 
 
 def test_class_create_company_unusual_income():
     name = "Top IT Services"
-    tax = "tax scale"
+    tax_type = "tax scale"
     income = -10000
     costs = 3000
     with pytest.raises(ValueError):
-        Company1 = Company(name, tax, income, costs)
+        Company1 = Company(name, tax_type, income, costs)
 
 
 def test_class_create_company_unusual_cost():
     name = "Top IT Services"
-    tax = "tax scale"
+    tax_type = "tax scale"
     income = 10000
     costs = -9999
     with pytest.raises(ValueError):
-        Company1 = Company(name, tax, income, costs)
+        Company1 = Company(name, tax_type, income, costs)
+
 
 def test_class_company_get():
     name = "Top IT Services"
@@ -61,6 +62,82 @@ def test_class_company_get():
     assert Company1.tax() == tax
 
 
+def test_class_company_update_typical():
+    name = "Top IT Services"
+    tax_type = "tax scale"
+    income = 10000
+    costs = 3000
+    tax = 1000
+    Company1 = Company(name, tax_type, income, costs, tax)
+
+    Company1.name_update(new_name="Bank")
+    assert Company1.name() == "Bank"
+
+    Company1.tax_type_update(new_tax_type="flat rate")
+    assert Company1.tax_type() == "flat rate"
+
+    Company1.income_update(new_income=20)
+    assert Company1.income() == 20
+
+    Company1.costs_update(new_costs=30)
+    assert Company1.costs() == 30
+
+    Company1.tax_update(new_tax=100)
+    assert Company1.tax() == 100
+
+def test_class_company_update_not_typical_name():
+    name = "Top IT Services"
+    tax_type = "tax scale"
+    income = 10000
+    costs = 3000
+    tax = 1000
+    Company1 = Company(name, tax_type, income, costs, tax)
+    with pytest.raises(ValueError):
+        Company1.name_update(new_name="")
+
+
+def test_class_company_update_not_typical_tax_type():
+    name = "Top IT Services"
+    tax_type = "tax scale"
+    income = 10000
+    costs = 3000
+    tax = 1000
+    Company1 = Company(name, tax_type, income, costs, tax)
+    with pytest.raises(ValueError):
+        Company1.tax_type_update(new_tax_type="not a tax type")
+    
+def test_class_company_update_not_typical_income():
+    name = "Top IT Services"
+    tax_type = "tax scale"
+    income = 10000
+    costs = 3000
+    tax = 1000
+    Company1 = Company(name, tax_type, income, costs, tax)
+    with pytest.raises(ValueError):
+        Company1.income_update(new_income=-300)
+    
+def test_class_company_update_not_typical_costs():
+    name = "Top IT Services"
+    tax_type = "tax scale"
+    income = 10000
+    costs = 3000
+    tax = 1000
+    Company1 = Company(name, tax_type, income, costs, tax)
+    with pytest.raises(ValueError):
+        Company1.costs_update(new_costs=-300)
+    
+def test_class_company_update_not_typical_tax():
+    name = "Top IT Services"
+    tax_type = "tax scale"
+    income = 10000
+    costs = 3000
+    tax = 1000
+    Company1 = Company(name, tax_type, income, costs, tax)
+    with pytest.raises(ValueError):
+        Company1.tax_update(tax=-300)
+
+    
+
 
 def test_class_accounting_system_tax_type_flat_rate_usual():
     name = "Top IT Services"
@@ -70,6 +147,8 @@ def test_class_accounting_system_tax_type_flat_rate_usual():
     Company1 = Company(name, tax, income, costs)
     my_account_sys = AccountingSystem([Company1])
     assert my_account_sys.final_tax(tax, income, costs) == 1330
+
+
     
 
 
