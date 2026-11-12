@@ -134,7 +134,7 @@ def test_class_company_update_not_typical_tax():
     tax = 1000
     Company1 = Company(name, tax_type, income, costs, tax)
     with pytest.raises(ValueError):
-        Company1.tax_update(tax=-300)
+        Company1.tax_update(new_tax=-300)
 
     
 

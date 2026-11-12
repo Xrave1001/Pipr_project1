@@ -13,39 +13,75 @@ class Company:
     :param tax_val: amount of tax company has yet to pay
     :type income: int
     """
-    def __init__(self, name: String, tax_type: String, income: int , cost: int, tax_val=0):
-        if not name or income < 0 or cost < 0:
-            raise ValueError
-        if tax_type not in ["flat rate", "lump-sum (10%)", "lump-sum (15%)", "lump-sum (17%)", "tax scale"]:
-            raise ValueError
+    all_tax_types = ["flat rate", "lump-sum (10%)", "lump-sum (15%)", "lump-sum (17%)", "tax scale"]
+
+    def __init__(self, name: String, tax_type: String, income: int , costs: int, tax_val=0):
+        if not name:
+            raise ValueError("Name cannot be empty")
+        elif income < 0:
+            raise ValueError("Company cannot have negative income")
+        elif costs < 0:
+            raise ValueError("Company cannot have negative costs")
+        elif tax_type not in Company.all_tax_types:
+            raise ValueError("Not a valid type of tax")
         self._name = name
         self._taxation_type = tax_type
         self._income = income
-        self._cost = cost
+        self._costs = costs
         self._taxation = tax_val
 
     def name(self):
         return self._name
 
+    def name_update(self, new_name: String):
+        """Allows to change company's name"""
+        if not new_name:
+            raise ValueError("Name cannot be empty")
+        self._name = new_name
+    
     def tax_type(self):
         return self._taxation_type
+
+    def tax_type_update(self, new_tax_type: String):
+        """Allows to change company's tax type"""
+        if new_tax_type not in Company.all_tax_types:
+            raise ValueError("Not a valid type of tax")
+        self._taxation_type = new_tax_type
     
     def income(self):
         return self._income
 
+    def income_update(self, new_income: int):
+        """Allows to change company's income"""
+        if new_income < 0:
+            raise ValueError("Company cannot have negative income")
+        self._income = new_income
+
     def costs(self):
-        return self._cost
+        return self._costs
+    
+    def costs_update(self, new_costs: int):
+        """Allows to change company's costs"""
+        if new_costs < 0:
+            raise ValueError("Company cannot have negative costs")
+        self._costs = new_costs
 
     def tax(self):
         return self._taxation
 
+    def tax_update(self, new_tax: int):
+        """Allows to change tax company has to pay"""
+        if new_tax < 0:
+            raise ValueError("Company cannot have negative tax")
+        self._taxation = new_tax
+    
     def __repr__(self):
-        return f'This is {self._name}. Paying tax_type:{self._taxation_type}. With income:{self._income}. With costs:{self._cost}. With tax:{self._taxation}'
+        return f'This is {self._name}. Paying tax_type:{self._taxation_type}. With income:{self._income}. With costs:{self._costs}. With tax:{self._taxation}'
 
 
 class AccountingSystem:
 
-    def __init__(self, all_companies):
+    def __init__(self, all_companies: List):
         self.all_companies = all_companies
 
     def final_tax(self, tax: String, income: int, costs: int ) -> int:
