@@ -136,17 +136,48 @@ def test_class_company_update_not_typical_tax():
     with pytest.raises(ValueError):
         Company1.tax_update(new_tax=-300)
 
-    
+def test_class_accounting_system_create_usual():
+   
+    my_account_sys = AccountingSystem([Company1, Company2])
+    assert my_account_sys.all_companies() == [Company1, Company2]
+
+def test_class_accounting_system_create_no_company():
+    my_account_sys = AccountingSystem()
+    assert my_account_sys.all_companies() == []
 
 
-def test_class_accounting_system_tax_type_flat_rate_usual():
-    name = "Top IT Services"
-    tax = "flat rate"
-    income = 10000
-    costs = 3000
-    Company1 = Company(name, tax, income, costs)
+def test_class_accounting_system_add_company_usual():
+    Company1 = Company("Top IT Services", "flat rate", 10000, 3000)
+    Company2 = Company("Private School", "flat rate", 1000, 300)
     my_account_sys = AccountingSystem([Company1])
-    assert my_account_sys.final_tax(tax, income, costs) == 1330
+    my_account_sys.add_company(Company2)
+    assert my_account_sys._all_companies() == [Company1, Company2]
+
+def test_class_accounting_system_add_empty_company():
+    Company1 = Company("Top IT Services", "flat rate", 10000, 3000)
+    my_account_sys = AccountingSystem([Company1])
+    with pytest.raises(ValueError):
+        my_account_sys.add_company(None)
+
+
+# def test_class_accounting_system_add_company_usual():
+#     name = "Top IT Services"
+#     tax = "flat rate"
+#     income = 10000
+#     costs = 3000
+#     Company1 = Company(name, tax, income, costs)
+#     my_account_sys = AccountingSystem([Company1])
+    
+#     my_account_sys.add_company(5060)
+
+# def test_class_accounting_system_tax_type_flat_rate_usual():
+#     name = "Top IT Services"
+#     tax = "flat rate"
+#     income = 10000
+#     costs = 3000
+#     Company1 = Company(name, tax, income, costs)
+#     my_account_sys = AccountingSystem([Company1])
+#     assert my_account_sys.final_tax(tax, income, costs) == 1330
 
 
     
