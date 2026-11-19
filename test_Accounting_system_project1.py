@@ -137,7 +137,8 @@ def test_class_company_update_not_typical_tax():
         Company1.tax_update(new_tax=-300)
 
 def test_class_accounting_system_create_usual():
-   
+    Company1 = Company("Top IT Services", "flat rate", 10000, 3000)
+    Company2 = Company("Private School", "flat rate", 1000, 300)
     my_account_sys = AccountingSystem([Company1, Company2])
     assert my_account_sys.all_companies() == [Company1, Company2]
 
@@ -151,7 +152,7 @@ def test_class_accounting_system_add_company_usual():
     Company2 = Company("Private School", "flat rate", 1000, 300)
     my_account_sys = AccountingSystem([Company1])
     my_account_sys.add_company(Company2)
-    assert my_account_sys._all_companies() == [Company1, Company2]
+    assert my_account_sys.all_companies() == [Company1, Company2]
 
 def test_class_accounting_system_add_empty_company():
     Company1 = Company("Top IT Services", "flat rate", 10000, 3000)
