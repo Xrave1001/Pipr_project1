@@ -153,7 +153,14 @@ class AccountingSystem:
             tax_cost = max((income - costs) * 19, 0) 
             # If income netto is negative company pays no tax
             return self._hole_division(tax_cost)
-    
+        if tax == "tax scale":
+            if (income - costs) <= 12000000:
+                tax_cost = (income - costs) * 12
+                return (self._hole_division(tax_cost) - 360000)
+            elif (income - costs) > 12000000:
+                tax_cost = (income - costs - 12000000) * 32
+                return (self._hole_division(tax_cost) + 1080000)
+            
     def invoice(self, name: String) -> String:
         # correct init of class since no two companies can have the same name
         for company in self._all_companies:
@@ -168,6 +175,6 @@ class AccountingSystem:
                     f"| {company.name()} | {Income} | {Costs} | {company.tax_type()} | {Tax_due} |"
                     )
             
-            return invoice
+                return invoice
         
 
