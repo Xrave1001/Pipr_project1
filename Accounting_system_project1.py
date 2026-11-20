@@ -137,8 +137,8 @@ class AccountingSystem:
     def _format_price(self, price: int) -> str:
         rem = price % 100
         price = int(price // 100)
-        return f"{price}.{rem}"
-    
+        return f"{price}.{rem:02d}"
+
     def _final_tax(self, tax: String, income: int, costs: int ) -> int:
         tax_cost = 0
         if tax == "flat rate":
@@ -146,6 +146,19 @@ class AccountingSystem:
             # If income netto is negative company pays no tax
             return self._hole_division(tax_cost)
     
+    def invoice(self, name: String) -> String:
+        # correct init of class since no two companies can have the same name
+        for company in self._all_companies:
+            if company.name() == name:
+                Income = self._format_price(company.income())
+                Costs = self._format_price(company.costs())
+                tax_no_form = self._final_tax(company.tax_type(), company.income(), company.costs())
+                Tax_due = self._format_price(tax_no_form)
 
+                invoice = (
+                    f"| Company's name | Income | Costs | Tax Type | Tax due |\n"
+                    f"| {company.name()} | {Income} | {Costs} | {company.tax_type()} | {Tax_due} |"
+                    )
+            return invoice
         
 
