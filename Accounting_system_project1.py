@@ -127,13 +127,24 @@ class AccountingSystem:
             raise ValueError("You cannot add empty company")
         self._all_companies.append(new_company)
 
-    # def final_tax(self, tax: String, income: int, costs: int ) -> int:
-    #     tax_cost = 0
-    #     if tax == "flat rate":
-    #         tax_cost = (income - costs) * 19
-    #         tax_cost = tax_cost // 100
-    #         return tax_cost
+    def _hole_division(self, tax_mult: int) -> int:
+        tax_reminder = tax_mult % 100
+        tax = int(tax_mult // 100)
+        if tax_reminder >= 50:
+            tax += 1
+        return tax
 
+    def _format_price(self, price: int) -> str:
+        rem = price % 100
+        price = int(price // 100)
+        return f"{price}.{rem}"
+    
+    def _final_tax(self, tax: String, income: int, costs: int ) -> int:
+        tax_cost = 0
+        if tax == "flat rate":
+            tax_cost = max((income - costs) * 19, 0) 
+            # If income netto is negative company pays no tax
+            return self._hole_division(tax_cost)
     
 
         
