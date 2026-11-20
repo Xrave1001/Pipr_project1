@@ -117,6 +117,14 @@ class AccountingSystem:
     :type name: list
     """
     def __init__(self, all_companies=None):
+        
+        if all_companies:
+            names = []
+            for company in all_companies:
+                names.append(company.name())
+                if len(names) > len(set(names)):
+                    raise ValueError
+        
         self._all_companies = all_companies if all_companies else []
 
     def all_companies(self):
@@ -159,6 +167,7 @@ class AccountingSystem:
                     f"| Company's name | Income | Costs | Tax Type | Tax due |\n"
                     f"| {company.name()} | {Income} | {Costs} | {company.tax_type()} | {Tax_due} |"
                     )
+            
             return invoice
         
 

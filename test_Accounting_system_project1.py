@@ -146,6 +146,10 @@ def test_class_accounting_system_create_no_company():
     my_account_sys = AccountingSystem()
     assert my_account_sys.all_companies() == []
 
+def test_class_accounting_system_create_with_same_company():
+    Company1 = Company("Top IT Services", "flat rate", 10000, 3000)
+    with pytest.raises(ValueError):
+        my_account_sys = AccountingSystem([Company1, Company1, Company1])
 
 def test_class_accounting_system_add_company_usual():
     Company1 = Company("Top IT Services", "flat rate", 10000, 3000)
@@ -159,8 +163,6 @@ def test_class_accounting_system_add_empty_company():
     my_account_sys = AccountingSystem([Company1])
     with pytest.raises(ValueError):
         my_account_sys.add_company(None)
-    
-
 
 def test_class_accounting_system_tax_type_flat_rate_clean_invoice():
     Company1 = Company("Top IT Services", "flat rate", 10000, 3000)
@@ -169,40 +171,45 @@ def test_class_accounting_system_tax_type_flat_rate_clean_invoice():
         "| Company's name | Income | Costs | Tax Type | Tax due |\n"
         "| Top IT Services | 100.00 | 30.00 | flat rate | 13.30 |"
     )
-    
+
+
 def test_class_accounting_system_tax_type_flat_rate_not_clean_invoice1():
     Company1 = Company("Top IT Services", "flat rate", 120, 100)
     my_account_sys = AccountingSystem([Company1])
     assert my_account_sys.invoice("Top IT Services") == (
-        "| Company's name | Income | Costs | Tax Type | Tax due |"
+        "| Company's name | Income | Costs | Tax Type | Tax due |\n"
         "| Top IT Services | 1.20 | 1.00 | flat rate | 0.04 |"
     )
-    # rounding up 20 * 0,19 = 3,8 - first decimal (counting in gr) place is rounded up
+    # rounding up 20*0,19=3,8 - first dec (counting in gr) place is rounded up
+
 
 def test_class_accounting_system_tax_type_flat_rate_not_clean_invoice2():
     Company1 = Company("Top IT Services", "flat rate", 112, 100)
     my_account_sys = AccountingSystem([Company1])
     assert my_account_sys.invoice("Top IT Services") == (
-        "| Company's name | Income | Costs | Tax Type | Tax due |"
+        "| Company's name | Income | Costs | Tax Type | Tax due |\n"
         "| Top IT Services | 1.12 | 1.00 | flat rate | 0.02 |"
     )
     # rounding down 12 * 0,19 = 2,28 - round down 
+
 
 def test_class_accounting_system_tax_type_flat_rate_costs_greater_invoice2():
     Company1 = Company("Top IT Services", "flat rate", 100, 200)
     my_account_sys = AccountingSystem([Company1])
     assert my_account_sys.invoice("Top IT Services") == (
-        "| Company's name | Income | Costs | Tax Type | Tax due |"
+        "| Company's name | Income | Costs | Tax Type | Tax due |\n"
         "| Top IT Services | 1.00 | 2.00 | flat rate | 0.00 |"
     )
+    # costs > income, company cannot pay tax
 
 def test_class_accounting_system_tax_type_flat_rate_zero_invoice2():
     Company1 = Company("Top IT Services", "flat rate", 100, 100)
     my_account_sys = AccountingSystem([Company1])
     assert my_account_sys.invoice("Top IT Services") == (
-        "| Company's name | Income | Costs | Tax Type | Tax due |"
+        "| Company's name | Income | Costs | Tax Type | Tax due |\n"
         "| Top IT Services | 1.00 | 1.00 | flat rate | 0.00 |"
     )
+
 
 
     
