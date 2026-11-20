@@ -128,14 +128,23 @@ class AccountingSystem:
         self._all_companies = all_companies if all_companies else []
 
     def all_companies(self):
+        """
+        returns list of all stored companies
+        """
         return self._all_companies
 
     def add_company(self, new_company):
+        """
+        adds new company
+        """
         if not new_company:
             raise ValueError("You cannot add empty company")
         self._all_companies.append(new_company)
 
     def _hole_division(self, tax_mult: int) -> int:
+        """
+        Divides by 100 and rounds EXACTLY
+        """
         tax_reminder = tax_mult % 100
         tax = int(tax_mult // 100)
         if tax_reminder >= 50:
@@ -143,11 +152,17 @@ class AccountingSystem:
         return tax
 
     def _format_price(self, price: int) -> str:
+        """
+        Formats prices to zl:gr
+        """
         rem = price % 100
         price = int(price // 100)
         return f"{price}.{rem:02d}"
 
     def _final_tax(self, tax: String, income: int, costs: int ) -> int:
+        """
+        Calculates final tax due in gr
+        """
         tax_cost = 0
         if tax == "flat rate":
             tax_cost = max((income - costs) * 19, 0) 
@@ -156,13 +171,15 @@ class AccountingSystem:
         if tax == "tax scale":
             if (income - costs) <= 12000000:
                 tax_cost = (income - costs) * 12
-                return (self._hole_division(tax_cost) - 360000)
+                return max((self._hole_division(tax_cost) - 360000), 0)
             elif (income - costs) > 12000000:
                 tax_cost = (income - costs - 12000000) * 32
                 return (self._hole_division(tax_cost) + 1080000)
             
     def invoice(self, name: String) -> String:
-        # correct init of class since no two companies can have the same name
+        """
+        returns invoice in the form of string
+        """
         for company in self._all_companies:
             if company.name() == name:
                 Income = self._format_price(company.income())
@@ -176,5 +193,6 @@ class AccountingSystem:
                     )
             
                 return invoice
+        raise ValueError
         
 

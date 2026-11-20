@@ -205,7 +205,19 @@ def test_class_accounting_system_tax_type_flat_rate_costs_greater_invoice2():
     )
     # costs > income, company cannot pay tax
 
-def test_class_accounting_system_tax_type_flat_rate_zero_invoice2():
+
+def test_class_accounting_system_tax_type_flat_rate_edge_case_invoice():
+    Company1 = Company("Top IT Services", "flat rate", 150, 100)
+    Company2 = Company("Private School", "flat rate", 1000, 300)
+    my_account_sys = AccountingSystem([Company1, Company2])
+    assert my_account_sys.invoice("Top IT Services") == (
+        "| Company's name | Income | Costs | Tax Type | Tax due |\n"
+        "| Top IT Services | 1.50 | 1.00 | flat rate | 0.10 |"
+    )
+        # rounding up 50 * 0,19 = 9,5
+
+
+def test_class_accounting_system_tax_type_tax_scale_bel_3600_invoice():
     Company1 = Company("Top IT Services", "flat rate", 100, 100)
     Company2 = Company("Private School", "flat rate", 100, 100)
     my_account_sys = AccountingSystem([Company1, Company2])
@@ -217,17 +229,6 @@ def test_class_accounting_system_tax_type_flat_rate_zero_invoice2():
          "| Company's name | Income | Costs | Tax Type | Tax due |\n"
          "| Private School | 1.00 | 1.00 | flat rate | 0.00 |"
     )
-
-def test_class_accounting_system_tax_type_flat_rate_edge_case_invoice():
-    Company1 = Company("Top IT Services", "flat rate", 150, 100)
-    Company2 = Company("Private School", "flat rate", 1000, 300)
-    my_account_sys = AccountingSystem([Company1, Company2])
-    assert my_account_sys.invoice("Top IT Services") == (
-        "| Company's name | Income | Costs | Tax Type | Tax due |\n"
-        "| Top IT Services | 1.50 | 1.00 | flat rate | 0.10 |"
-
-    )
-    # rounding up 50 * 0,19 = 9,5
 
 
 def test_class_accounting_system_tax_type_tax_scale_clean_bel_invoice():
@@ -254,16 +255,21 @@ def test_class_accounting_system_tax_type_tax_scale_notclean_bel_invoice():
     )
     # 37 689 * 0,12 = 4522,7184 <below, round up 4522,72 - 3600 = 922,72
 
-def test_class_accounting_system_tax_type_tax_scale_bel_3600_invoice():
-    assert 1 == 0
-    pass
-
-def test_class_accounting_system_tax_type_tax_scale_zero_invoice():
-    Company1 = Company("Top IT Services", "tax scale", 1000000, 1000000)
+def test_class_accounting_system_tax_type_flat_rate_zero_invoice2():
+    Company1 = Company("Top IT Services", "tax scale", 13437152, 10000000)
     my_account_sys = AccountingSystem([Company1])
     assert my_account_sys.invoice("Top IT Services") == (
         "| Company's name | Income | Costs | Tax Type | Tax due |\n"
-        "| Top IT Services | 10000.00 | 10000.00 | tax scale | 0.00 |"
+        "| Top IT Services | 134371.52 | 100000.00 | tax scale | 524.58 |"
+        )
+
+
+def test_class_accounting_system_tax_type_tax_scale_zero_invoice():
+    Company1 = Company("Top IT Services", "tax scale", 13000000, 10000000)
+    my_account_sys = AccountingSystem([Company1])
+    assert my_account_sys.invoice("Top IT Services") == (
+        "| Company's name | Income | Costs | Tax Type | Tax due |\n"
+        "| Top IT Services | 130000.00 | 100000.00 | tax scale | 0.00 |"
     )
 
 
@@ -276,6 +282,7 @@ def test_class_accounting_system_tax_type_tax_scale_clean_above_invoice2():
     )
     # 150k - 20k = 130 000 > above, 130k - 120k = 10, 10 * 32% = 3200 3200+10800=14000
 
+
 def test_class_accounting_system_tax_type_tax_scale_notclean_above_invoice():
     Company1 = Company("Top IT Services", "tax scale", 42000099, 10000000)
     Company2 = Company("Private School", "tax scale", 42000032, 10000000)
@@ -284,16 +291,28 @@ def test_class_accounting_system_tax_type_tax_scale_notclean_above_invoice():
         "| Company's name | Income | Costs | Tax Type | Tax due |\n"
         "| Top IT Services | 420000.99 | 100000.00 | tax scale | 74800.32 |"
     )
-    #200 000,99 * 0,32 = 64 000,3168 >above, round up 64 00,32 + 108 00 = 74 800,32
+    # 200 000,99 * 0,32 = 64 000,3168 >above, round up 64 00,32 + 108 00 = 74 800,32
 
     assert my_account_sys.invoice("Private School") == (
             "| Company's name | Income | Costs | Tax Type | Tax due |\n"
             "| Private School | 420000.32 | 100000.00 | tax scale | 74800.10 |"
         )
-     #200 000,32 * 0,32 = 64 000,1024 >above, round down 64 00,10 + 108 00 = 74 800,10
+    # 200 000,32 * 0,32 = 64 000,1024 >above, round down 64 00,10 + 108 00 = 74 800,10
 
+def test_class_accounting_system_tax_type_scale_120k_invoice():
+    Company1 = Company("Top IT Services", "tax scale", 32000000, 20000000)
+    my_account_sys = AccountingSystem([Company1])
+    assert my_account_sys.invoice("Top IT Services") == ( 
+        "| Company's name | Income | Costs | Tax Type | Tax due |\n"
+        "| Top IT Services | 320000.00 | 200000.00 | tax scale | 10800.00 |"
+    )
+    # 120 000 *0,12 = 14 400 , 14 400 - 3600 = 10 800
 
-
+def test_class_accounting_system_invalid_name_invoice():
+    Company1 = Company("Top IT Services", "tax scale", 32000000, 20000000)
+    my_account_sys = AccountingSystem([Company1])
+    with pytest.raises(ValueError):
+        my_account_sys.invoice("Foo Bar Baz")
 
 
     
