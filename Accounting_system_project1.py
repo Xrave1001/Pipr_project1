@@ -135,6 +135,12 @@ class AccountingSystem:
         """
         if not new_company:
             raise ValueError("You cannot add empty company")
+        else:
+            names = [new_company.name()]
+            for company in self._all_companies:
+                names.append(company.name())
+                if len(names) > len(set(names)):
+                    raise ValueError("You cannot add already existing company")
         self._all_companies.append(new_company)
 
     def _whole_division(self, tax_mult: int) -> int:

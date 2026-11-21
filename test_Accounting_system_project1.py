@@ -130,6 +130,13 @@ def test_class_accounting_system_add_empty_company():
         my_account_sys.add_company(None)
 
 
+def test_class_accounting_system_add_same_company():
+    Company1 = Company("Top IT Services", "flat rate", 10000, 3000)
+    my_account_sys = AccountingSystem([Company1])
+    with pytest.raises(ValueError):
+        my_account_sys.add_company(Company1)
+     
+
 def test_class_accounting_system_tax_type_flat_rate_clean_count_tax():
     Company1 = Company("Top IT Services", "flat rate", 10000, 3000)
     my_account_sys = AccountingSystem([Company1])
