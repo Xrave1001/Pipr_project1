@@ -9,7 +9,13 @@ def test_class_create_company_usual():
     costs = 3000
     tax = 1000
     Company1 = Company(name, tax_type, income, costs, tax)
-    assert repr(Company1) == f'This is {name}. Paying tax_type:{tax_type}. With income:{income}. With costs:{costs}. With tax:{tax}'
+    assert repr(Company1) == (
+        f'This is {name}.'
+        f'Paying tax_type:{tax_type}.'
+        f'With income:{income}.'
+        f'With costs:{costs}.'
+        f'With tax:{tax}.'
+    )
 
 
 def test_class_create_company_unusual_name():
@@ -57,6 +63,7 @@ def test_class_company_update_typical():
     assert Company1.costs() == 30
     Company1.tax_update(new_tax=100)
     assert Company1.tax() == 100
+
 
 def test_class_company_update_not_typical_tax_type():
     Company1 = Company("Top IT Services", "tax scale", 10000, 3000, 1000)
@@ -119,7 +126,7 @@ def test_class_accounting_system_tax_type_flat_rate_clean_count_tax():
     Company1 = Company("Top IT Services", "flat rate", 10000, 3000)
     my_account_sys = AccountingSystem([Company1])
     assert my_account_sys.count_tax("Top IT Services") == 1330
-        
+
 
 def test_class_accounting_system_tax_type_flat_rate_not_clean_count_tax():
     Company1 = Company("Top IT Services", "flat rate", 120, 100)
@@ -128,7 +135,7 @@ def test_class_accounting_system_tax_type_flat_rate_not_clean_count_tax():
     assert my_account_sys.count_tax("Top IT Services") == 4
     # rounding up 20*0,19=3,8 - first dec (counting in gr) place is rounded up
     assert my_account_sys.count_tax("Private School") == 2
-    # rounding down 12 * 0,19 = 2,28 - round down 
+    # rounding down 12 * 0,19 = 2,28 - round down
 
 
 def test_class_accounting_system_tax_type_flat_rate_costs_greater_count_tax():
@@ -157,6 +164,7 @@ def test_class_accounting_system_tax_type_tax_scale_clean_bel_count_tax():
     assert my_account_sys.count_tax("Top IT Services") == 360000
     # 60 000 * 0,12 - 3600 = 3600
 
+
 def test_class_accounting_system_tax_type_tax_scale_notclean_bel_count_tax():
     Company1 = Company("Top IT Services", "tax scale", 13437152, 10000000)
     Company2 = Company("Private School", "tax scale", 13768932, 10000000)
@@ -166,21 +174,25 @@ def test_class_accounting_system_tax_type_tax_scale_notclean_bel_count_tax():
     assert my_account_sys.count_tax("Private School") == 92272
     # 37 689 * 0,12 = 4522,7184 <below, round up 4522,72 - 3600 = 922,72
 
+
 def test_class_accounting_system_tax_type_tax_scale_zero_above_count_tax2():
     Company1 = Company("Top IT Services", "tax scale", 22000000, 10000000)
     my_account_sys = AccountingSystem([Company1])
     assert my_account_sys.count_tax("Top IT Services") == 1080000
+
 
 def test_class_accounting_system_tax_type_tax_scale_zero_bel_count_tax():
     Company1 = Company("Top IT Services", "tax scale", 13000000, 10000000)
     my_account_sys = AccountingSystem([Company1])
     assert my_account_sys.count_tax("Top IT Services") == 0
 
+
 def test_class_accounting_system_tax_type_tax_scale_clean_above_count_tax():
     Company1 = Company("Top IT Services", "tax scale", 15000000, 2000000)
     my_account_sys = AccountingSystem([Company1])
     assert my_account_sys.count_tax("Top IT Services") == 1400000
-    # 150k - 20k = 130 000 > above, 130k - 120k = 10, 10 * 32% = 3200 3200+10800=14000
+    # 150k - 20k = 130 000 > above, 130k - 120k = 10
+    # 10 * 32% = 3200 3200+10800=14000
 
 
 def test_class_accounting_system_tax_type_tax_scale_notclean_above_count_tax():
@@ -188,9 +200,11 @@ def test_class_accounting_system_tax_type_tax_scale_notclean_above_count_tax():
     Company2 = Company("Private School", "tax scale", 42000032, 10000000)
     my_account_sys = AccountingSystem([Company1, Company2])
     assert my_account_sys.count_tax("Top IT Services") == 7480032
-    # 200 000,99 * 0,32 = 64 000,3168 >above, round up 64 00,32 + 108 00 = 74 800,32
+    # 200 000,99 * 0,32 = 64 000,3168 >above, round up
+    # 64 00,32 + 108 00 = 74 800,32
     assert my_account_sys.count_tax("Private School") == 7480010
-    # 200 000,32 * 0,32 = 64 000,1024 >above, round down 64 00,10 + 108 00 = 74 800,10
+    # 200 000,32 * 0,32 = 64 000,1024 >above, round down
+    # 64 00,10 + 108 00 = 74 800,10
 
 
 def test_class_accounting_system_tax_type_scale_120k_count_tax():
@@ -227,7 +241,7 @@ def test_class_acc_sys_tax_lump_sum_notclean_count_tax():
     assert my_account_sys.count_tax("Foo Bar Baz") == 2257
     # 150,45 * 15% = 22,5675 round up = 22,57
     assert my_account_sys.count_tax("Restaurant") == 2893
-    # 170,17 * 17 % = 28,9289 round up 28,93 
+    # 170,17 * 17 % = 28,9289 round up 28,93
 
 
 def test_class_acc_sys_tax_lump_sum_notclean_edge_case_count_tax():
@@ -255,6 +269,7 @@ def test_class_acc_sys_tax_lump_sum_zero_count_tax():
 
 expected = "| Company's name | Income | Costs | Tax Type | Tax due |\n"
 
+
 def test_class_accounting_system_tax_type_flat_rate_clean_invoice():
     Company1 = Company("Top IT Services", "flat rate", 10000, 3000)
     my_account_sys = AccountingSystem([Company1])
@@ -272,15 +287,16 @@ def test_class_accounting_system_tax_type_flat_rate_not_clean_invoice1():
     )
     # rounding up 20*0,19=3,8 - first dec (counting in gr) place is rounded up
 
+
 def test_class_accounting_system_tax_type_tax_scale_notclean_bel_invoice():
     Company1 = Company("Top IT Services", "tax scale", 13437152, 10000000)
     Company2 = Company("Private School", "tax scale", 13768932, 10000000)
     my_account_sys = AccountingSystem([Company1, Company2])
-    assert my_account_sys.invoice("Top IT Services") == (
-        expected + "| Top IT Services | 134371.52 | 100000.00 | tax scale | 524.58 |"
+    assert my_account_sys.invoice("Top IT Services") == expected + (
+         "| Top IT Services | 134371.52 | 100000.00 | tax scale | 524.58 |"
     )
     # 34 371,52 * 0,12 = 4124,5824 <below, round down, 4124,58-3600 = 524,58
-    assert my_account_sys.invoice("Private School") == ( expected + 
+    assert my_account_sys.invoice("Private School") == expected + (
         "| Private School | 137689.32 | 100000.00 | tax scale | 922.72 |"
     )
     # 37 689 * 0,12 = 4522,7184 <below, round up 4522,72 - 3600 = 922,72
@@ -291,32 +307,35 @@ def test_class_acc_sys_tax_lump_sum_notclean_inovice():
     Company2 = Company("Foo Bar Baz", "lump-sum (15%)", 15045, 20000000)
     Company3 = Company("Restaurant", "lump-sum (17%)", 17017, 20000000)
     my_account_sys = AccountingSystem([Company1, Company2, Company3])
-    assert my_account_sys.invoice("Top IT Services") == expected + ( 
+    assert my_account_sys.invoice("Top IT Services") == expected + (
         "| Top IT Services | 1.11 | 200000.00 | lump-sum (10%) | 0.11 |"
         )
     # 1,11 * 10% = 0,111 round down = 0,11
-    assert my_account_sys.invoice("Foo Bar Baz") == expected + ( 
+    assert my_account_sys.invoice("Foo Bar Baz") == expected + (
         "| Foo Bar Baz | 150.45 | 200000.00 | lump-sum (15%) | 22.57 |"
             )
     # 150,45 * 15% = 22,5675 round up = 22,57
-    assert my_account_sys.invoice("Restaurant") == expected + ( 
+    assert my_account_sys.invoice("Restaurant") == expected + (
         "| Restaurant | 170.17 | 200000.00 | lump-sum (17%) | 28.93 |"
             )
-    # 170,17 * 17 % = 28,9289 round up 28,93 
+    # 170,17 * 17 % = 28,9289 round up 28,93
+
 
 def test_class_accounting_system_tax_type_tax_scale_notclean_above_invoice():
     Company1 = Company("Top IT Services", "tax scale", 42000099, 10000000)
     Company2 = Company("Private School", "tax scale", 42000032, 10000000)
     my_account_sys = AccountingSystem([Company1, Company2])
-    assert my_account_sys.invoice("Top IT Services") == (
-        expected + "| Top IT Services | 420000.99 | 100000.00 | tax scale | 74800.32 |"
+    assert my_account_sys.invoice("Top IT Services") == expected + (
+         "| Top IT Services | 420000.99 | 100000.00 | tax scale | 74800.32 |"
     )
-    # 200 000,99 * 0,32 = 64 000,3168 >above, round up 64 00,32 + 108 00 = 74 800,32
+    # 200 000,99 * 0,32 = 64 000,3168 >above, round up
+    # 64 00,32 + 108 00 = 74 800,32
 
-    assert my_account_sys.invoice("Private School") == (
-        expected + "| Private School | 420000.32 | 100000.00 | tax scale | 74800.10 |"
+    assert my_account_sys.invoice("Private School") == expected + (
+         "| Private School | 420000.32 | 100000.00 | tax scale | 74800.10 |"
         )
-    # 200 000,32 * 0,32 = 64 000,1024 >above, round down 64 00,10 + 108 00 = 74 800,10
+    # 200 000,32 * 0,32 = 64 000,1024 >above, round down
+    # 64 00,10 + 108 00 = 74 800,10
 
 
 def test_class_acc_sys_update_usual():
@@ -326,18 +345,30 @@ def test_class_acc_sys_update_usual():
     assert my_account_sys.invoice("Top IT Services") == expected + (
          "| Top IT Services | 1.11 | 200000.00 | lump-sum (10%) | 0.11 |"
              )
-    my_account_sys.update("Top IT Services", tax_type="tax scale", income=42000099, costs=10000000)
+    my_account_sys.update(
+        "Top IT Services",
+        tax_type="tax scale",
+        income=42000099,
+        costs=10000000
+        )
     assert my_account_sys.invoice("Top IT Services") == expected + (
          "| Top IT Services | 420000.99 | 100000.00 | tax scale | 74800.32 |"
                 )
-    # 200 000,99 * 0,32 = 64 000,3168 >above, round up 64 00,32 + 108 00 = 74 800,32
-    assert my_account_sys.invoice("Foo Bar Baz") == expected + ( 
+    # 200 000,99 * 0,32 = 64 000,3168 >above, round up
+    # 64 00,32 + 108 00 = 74 800,32
+    assert my_account_sys.invoice("Foo Bar Baz") == expected + (
             "| Foo Bar Baz | 150.45 | 200000.00 | lump-sum (15%) | 22.57 |"
                 )
-    my_account_sys.update("Foo Bar Baz",tax_type="flat rate",income=120, costs=100) 
+    my_account_sys.update(
+        "Foo Bar Baz",
+        tax_type="flat rate",
+        income=120,
+        costs=100
+        )
     assert my_account_sys.invoice("Foo Bar Baz") == expected + (
              "| Foo Bar Baz | 1.20 | 1.00 | flat rate | 0.04 |"
                  )
+
 
 def test_class_acc_sys_update_not_all_changed():
     Company1 = Company("Top IT Services", "lump-sum (10%)", 111, 20000000)
@@ -351,7 +382,7 @@ def test_class_acc_sys_update_not_all_changed():
             "| Top IT Services | 42.00 | 10.00 | lump-sum (10%) | 4.20 |"
         )
 
-    assert my_account_sys.invoice("Foo Bar Baz") == expected + ( 
+    assert my_account_sys.invoice("Foo Bar Baz") == expected + (
         "| Foo Bar Baz | 150.45 | 200000.00 | lump-sum (15%) | 22.57 |"
     )
     my_account_sys.update("Foo Bar Baz", tax_type="lump-sum (10%)", costs=1000)
@@ -359,6 +390,7 @@ def test_class_acc_sys_update_not_all_changed():
                 "| Foo Bar Baz | 150.45 | 10.00 | lump-sum (10%) | 15.05 |"
             )
     # 15.45* 1510% - 15,045 round up 15,05
+
 
 def test_class_acc_sys_update_income_less_costs():
     Company1 = Company("Top IT Services", "lump-sum (10%)", 111, 20000000)
@@ -371,37 +403,47 @@ def test_class_acc_sys_update_income_less_costs():
         "| Top IT Services | 1.11 | 200000.00 | tax scale | 0.00 |"
     )
 
+
 def test_class_acc_sys_update_ass_zero():
     Company1 = Company("Top IT Services", "lump-sum (10%)", 111, 20000000)
     my_account_sys = AccountingSystem([Company1])
     assert my_account_sys.invoice("Top IT Services") == expected + (
-                "| Top IT Services | 1.11 | 200000.00 | lump-sum (10%) | 0.11 |"
+            "| Top IT Services | 1.11 | 200000.00 | lump-sum (10%) | 0.11 |"
             )
     my_account_sys.update("Top IT Services", income=0)
     assert my_account_sys.invoice("Top IT Services") == expected + (
             "| Top IT Services | 0.00 | 200000.00 | lump-sum (10%) | 0.00 |"
         )
 
+
 def test_class_acc_sys_update_invalid_data():
     Company1 = Company("Top IT Services", "lump-sum (10%)", 111, 20000000)
     my_account_sys = AccountingSystem([Company1])
     with pytest.raises(ValueError):
-        my_account_sys.update("",income=4200)
+        my_account_sys.update("", income=4200)
     with pytest.raises(ValueError):
-        my_account_sys.update("Top IT Services",income=-200)
+        my_account_sys.update("Top IT Services", income=-200)
     with pytest.raises(ValueError):
-        my_account_sys.update("Top IT Services",tax_type="not a tax type")
+        my_account_sys.update("Top IT Services", tax_type="not a tax type")
     with pytest.raises(ValueError):
-        my_account_sys.update("Top IT Services",costs=-100)
+        my_account_sys.update("Top IT Services", costs=-100)
+
 
 def test_class_acc_sys_repr():
-    Company1 = Company("Top IT Services", "flat rate", 120, 100) 
-    Company2 = Company("Private Hospital", "tax scale", 13437152, 10000000) 
-    Company3 = Company("Building company", "tax scale", 42000099, 10000000) 
+    Company1 = Company("Top IT Services", "flat rate", 120, 100)
+    Company2 = Company("Private Hospital", "tax scale", 13437152, 10000000)
+    Company3 = Company("Building company", "tax scale", 42000099, 10000000)
     Company4 = Company("Supermarket", "lump-sum (10%)", 111, 20000000)
     Company5 = Company("Foo Bar Baz", "lump-sum (15%)", 15045, 20000000)
     Company6 = Company("Restaurant", "lump-sum (17%)", 17017, 20000000)
-    my_account_sys = AccountingSystem([Company1, Company2, Company3, Company4, Company5, Company6])
+    my_account_sys = AccountingSystem([
+        Company1,
+        Company2,
+        Company3,
+        Company4,
+        Company5,
+        Company6
+        ])
     assert repr(my_account_sys) == (
         "| Company name | Taxation Form | Tax Due |\n"
         "| Top IT Services | flat rate | 0.04 |\n"

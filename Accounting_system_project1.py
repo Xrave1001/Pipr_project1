@@ -13,9 +13,22 @@ class Company:
     :param tax_val: amount of tax company has yet to pay
     :type income: int
     """
-    all_tax_types = ["flat rate", "lump-sum (10%)", "lump-sum (15%)", "lump-sum (17%)", "tax scale"]
+    all_tax_types = [
+        "flat rate",
+        "lump-sum (10%)",
+        "lump-sum (15%)",
+        "lump-sum (17%)",
+        "tax scale"
+        ]
 
-    def __init__(self, name: String, tax_type: str, income: int, costs: int, tax_val=0):
+    def __init__(
+        self,
+        name: str,
+        tax_type: str,
+        income: int,
+        costs: int,
+        tax_val=0
+    ):
         """
         Creates instance of class Company
         """
@@ -33,32 +46,32 @@ class Company:
         self._costs = costs
         self._taxation = tax_val
 
-    def name(self):
+    def name(self) -> str:
         """
         Returns name of company
         """
         return self._name
 
-    def tax_type(self):
+    def tax_type(self) -> str:
         """
         Returns company's tax type
         """
         return self._taxation_type
 
-    def tax_type_update(self, new_tax_type: String):
+    def tax_type_update(self, new_tax_type: str):
         """
         Allows to change company's tax type
         """
         if new_tax_type not in Company.all_tax_types:
             raise ValueError("Not a valid type of tax")
         self._taxation_type = new_tax_type
-    
-    def income(self):
+
+    def income(self) -> int:
         """
         return company's income
         """
         return self._income
-    
+
     def income_update(self, new_income: int):
         """
         Allows to change company's income
@@ -67,12 +80,12 @@ class Company:
             raise ValueError("Company cannot have negative income")
         self._income = new_income
 
-    def costs(self):
+    def costs(self) -> int:
         """
         return company's costs
         """
         return self._costs
-    
+
     def costs_update(self, new_costs: int):
         """
         Allows to change company's costs
@@ -94,12 +107,18 @@ class Company:
         if new_tax < 0:
             raise ValueError("Company cannot have negative tax")
         self._taxation = new_tax
-    
+
     def __repr__(self):
         """
         returns text representation of company
         """
-        return f'This is {self._name}. Paying tax_type:{self._taxation_type}. With income:{self._income}. With costs:{self._costs}. With tax:{self._taxation}'
+        return (
+            f'This is {self._name}.'
+            f'Paying tax_type:{self._taxation_type}.'
+            f'With income:{self._income}.'
+            f'With costs:{self._costs}.'
+            f'With tax:{self._taxation}.'
+        )
 
 
 class AccountingSystem:
@@ -109,14 +128,14 @@ class AccountingSystem:
     :type name: list
     """
     def __init__(self, all_companies=None):
-        
+
         if all_companies:
             names = []
             for company in all_companies:
                 names.append(company.name())
                 if len(names) > len(set(names)):
                     raise ValueError
-        
+
         self._all_companies = all_companies if all_companies else []
 
     def all_companies(self):
@@ -157,17 +176,24 @@ class AccountingSystem:
                 return company
         raise ValueError
 
+    def _unpack_company(self, company):
+        tax_type = company.tax_type()
+        income = company.income()
+        costs = company.costs()
+        return tax_type, income, costs
+
     def count_tax(self, name):
         company = self._find_company(name)
-        return self._final_tax(company.tax_type(), company.income(), company.costs())
+        tax_type, income, costs = self._unpack_company(company)
+        return self._final_tax(tax_type, income, costs)
 
-    def _final_tax(self, tax: String, income: int, costs: int ) -> int:
+    def _final_tax(self, tax: str, income: int, costs: int) -> int:
         """
         Calculates final tax due in gr
         """
         tax_cost = 0
         if tax == "flat rate":
-            tax_cost = max((income - costs) * 19, 0) 
+            tax_cost = max((income - costs) * 19, 0)
             # If income netto is negative company pays no tax
             return self._whole_division(tax_cost)
         if tax == "tax scale":
@@ -187,22 +213,25 @@ class AccountingSystem:
                 multi = 17
             tax_cost = income * multi
             return self._whole_division(tax_cost)
-               
-    def invoice(self, name: String) -> String:
+
+    def invoice(self, name: str) -> str:
         """
         returns invoice in the form of string
         """
+
         company = self._find_company(name)
-        Income = self._format_price(company.income())
-        Costs = self._format_price(company.costs())
-        tax_no_form = self._final_tax(company.tax_type(), company.income(), company.costs())
-        Tax_due = self._format_price(tax_no_form)
+        tax_type, income, costs = self._unpack_company(company)
+
+        tax_no_fm = self._final_tax(tax_type, income, costs)
+        Income_fm = self._format_price(income)
+        Costs_fm = self._format_price(costs)
+        Tax_due = self._format_price(tax_no_fm)
 
         invoice = (
             f"| Company's name | Income | Costs | Tax Type | Tax due |\n"
-            f"| {company.name()} | {Income} | {Costs} | {company.tax_type()} | {Tax_due} |"
+            f"| {company.name()} | {Income_fm} | {Costs_fm} | {tax_type} | {Tax_due} |"
         )
-            
+
         return invoice
 
     def update(self, name=None, tax_type=None, income=None, costs=None):
@@ -218,9 +247,8 @@ class AccountingSystem:
     def __repr__(self):
         message = "| Company name | Taxation Form | Tax Due |\n"
         for company in self._all_companies:
-            tax_no_form = self._final_tax(company.tax_type(), company.income(), company.costs())
+            tax_type, income, costs = self._unpack_company(company)
+            tax_no_form = self._final_tax(tax_type, income, costs)
             Tax_due = self._format_price(tax_no_form)
-            message = message + f"| {company.name()} | {company.tax_type()} | {Tax_due} |\n"
+            message = message + f"| {company.name()} | {tax_type} | {Tax_due} |\n"
         return message
-
-
