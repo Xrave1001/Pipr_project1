@@ -94,20 +94,6 @@ class Company:
             raise ValueError("Company cannot have negative costs")
         self._costs = new_costs
 
-    def tax(self):
-        """
-        returns what company owes in tax
-        """
-        return self._taxation
-
-    def tax_update(self, new_tax: int):
-        """
-        Allows to change tax company has to pay
-        """
-        if new_tax < 0:
-            raise ValueError("Company cannot have negative tax")
-        self._taxation = new_tax
-
     def __repr__(self):
         """
         returns text representation of company
@@ -117,7 +103,6 @@ class Company:
             f'Paying tax_type:{self._taxation_type}.'
             f'With income:{self._income}.'
             f'With costs:{self._costs}.'
-            f'With tax:{self._taxation}.'
         )
 
 

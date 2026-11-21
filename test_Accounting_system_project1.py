@@ -7,35 +7,41 @@ def test_class_create_company_usual():
     tax_type = "tax scale"
     income = 10000
     costs = 3000
-    tax = 1000
-    Company1 = Company(name, tax_type, income, costs, tax)
+    Company1 = Company(name, tax_type, income, costs)
     assert repr(Company1) == (
         f'This is {name}.'
         f'Paying tax_type:{tax_type}.'
         f'With income:{income}.'
         f'With costs:{costs}.'
-        f'With tax:{tax}.'
     )
 
 
-def test_class_create_company_unusual_name():
+def test_class_create_company_empty_name():
     with pytest.raises(ValueError):
         Company("", "tax scale", 10000, 3000)
 
 
-def test_class_create_company_unusual_tax():
+def test_class_create_company_negative_tax():
     with pytest.raises(ValueError):
         Company("IT services", "not a tax scale", 10000, 3000)
 
 
-def test_class_create_company_unusual_income():
+def test_class_create_company_negative_income():
     with pytest.raises(ValueError):
         Company("Top IT Services", "tax scale", -10000,  3000)
 
 
-def test_class_create_company_unusual_cost():
+def test_class_create_company_negative_costs():
     with pytest.raises(ValueError):
         Company("Top IT Services", "tax scale", 10000, -9999)
+
+
+def test_class_create_company_zero_costs_income():
+    Company1 = Company("Top IT Services", "tax scale", 0, 0)
+    assert Company1.name() == "Top IT Services"
+    assert Company1.tax_type() == "tax scale"
+    assert Company1.income() == 0
+    assert Company1.costs() == 0
 
 
 def test_class_company_get():
@@ -43,13 +49,11 @@ def test_class_company_get():
     tax_type = "tax scale"
     income = 10000
     costs = 3000
-    tax = 1000
-    Company1 = Company(name, tax_type, income, costs, tax)
+    Company1 = Company(name, tax_type, income, costs)
     assert Company1.name() == name
     assert Company1.tax_type() == tax_type
     assert Company1.income() == income
     assert Company1.costs() == costs
-    assert Company1.tax() == tax
 
 
 def test_class_company_update_typical():
@@ -61,8 +65,6 @@ def test_class_company_update_typical():
     assert Company1.income() == 20
     Company1.costs_update(new_costs=30)
     assert Company1.costs() == 30
-    Company1.tax_update(new_tax=100)
-    assert Company1.tax() == 100
 
 
 def test_class_company_update_not_typical_tax_type():
@@ -71,22 +73,28 @@ def test_class_company_update_not_typical_tax_type():
         Company1.tax_type_update(new_tax_type="not a tax type")
 
 
-def test_class_company_update_not_typical_income():
+def test_class_company_update_negative_income():
     Company1 = Company("Top IT Services", "tax scale", 10000, 3000, 1000)
     with pytest.raises(ValueError):
         Company1.income_update(new_income=-300)
 
 
-def test_class_company_update_not_typical_costs():
+def test_class_company_update_negative_costs():
     Company1 = Company("Top IT Services", "tax scale", 10000, 3000, 1000)
     with pytest.raises(ValueError):
         Company1.costs_update(new_costs=-300)
 
 
-def test_class_company_update_not_typical_tax():
+def test_class_company_update_zero_income():
     Company1 = Company("Top IT Services", "tax scale", 10000, 3000, 1000)
-    with pytest.raises(ValueError):
-        Company1.tax_update(new_tax=-300)
+    Company1.income_update(new_income=0)
+    assert Company1.income() == 0
+
+
+def test_class_company_update_zero_costs():
+    Company1 = Company("Top IT Services", "tax scale", 10000, 3000, 1000)
+    Company1.costs_update(new_costs=0)
+    assert Company1.costs() == 0
 
 
 def test_class_accounting_system_create_usual():
