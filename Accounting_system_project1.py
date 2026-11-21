@@ -159,6 +159,13 @@ class AccountingSystem:
         price = int(price // 100)
         return f"{price}.{rem:02d}"
 
+    def count_tax(self, name):
+        for company in self._all_companies:
+            if company.name() == name:
+                return self._final_tax(company.tax_type(), company.income(), company.costs())
+        raise ValueError
+                
+
     def _final_tax(self, tax: String, income: int, costs: int ) -> int:
         """
         Calculates final tax due in gr
@@ -185,8 +192,7 @@ class AccountingSystem:
                 multi = 17
             tax_cost = income * multi
             return self._whole_division(tax_cost)
-        
-            
+               
     def invoice(self, name: String) -> String:
         """
         returns invoice in the form of string
