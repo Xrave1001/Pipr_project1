@@ -39,14 +39,6 @@ class Company:
         """
         return self._name
 
-    def name_update(self, new_name: String):
-        """
-        Allows to change company's name
-        """
-        if not new_name:
-            raise ValueError("Name cannot be empty")
-        self._name = new_name
-    
     def tax_type(self):
         """
         Returns company's tax type
@@ -159,12 +151,15 @@ class AccountingSystem:
         price = int(price // 100)
         return f"{price}.{rem:02d}"
 
-    def count_tax(self, name):
+    def _find_company(self, name):
         for company in self._all_companies:
             if company.name() == name:
-                return self._final_tax(company.tax_type(), company.income(), company.costs())
+                return company
         raise ValueError
-                
+
+    def count_tax(self, name):
+        company = self._find_company(name)
+        return self._final_tax(company.tax_type(), company.income(), company.costs())
 
     def _final_tax(self, tax: String, income: int, costs: int ) -> int:
         """
@@ -197,19 +192,27 @@ class AccountingSystem:
         """
         returns invoice in the form of string
         """
-        for company in self._all_companies:
-            if company.name() == name:
-                Income = self._format_price(company.income())
-                Costs = self._format_price(company.costs())
-                tax_no_form = self._final_tax(company.tax_type(), company.income(), company.costs())
-                Tax_due = self._format_price(tax_no_form)
+        company = self._find_company(name)
+        Income = self._format_price(company.income())
+        Costs = self._format_price(company.costs())
+        tax_no_form = self._final_tax(company.tax_type(), company.income(), company.costs())
+        Tax_due = self._format_price(tax_no_form)
 
-                invoice = (
-                    f"| Company's name | Income | Costs | Tax Type | Tax due |\n"
-                    f"| {company.name()} | {Income} | {Costs} | {company.tax_type()} | {Tax_due} |"
-                    )
+        invoice = (
+            f"| Company's name | Income | Costs | Tax Type | Tax due |\n"
+            f"| {company.name()} | {Income} | {Costs} | {company.tax_type()} | {Tax_due} |"
+        )
             
-                return invoice
-        raise ValueError
-        
+        return invoice
+
+    def update(self, name=None, tax_type=None, income=None, costs=None):
+        # refrence to the same company
+        company = self._find_company(name)
+        if tax_type is not None:
+            company.tax_type_update(tax_type)
+        if income is not None:
+            company.income_update(income)
+        if costs is not None:
+            company.costs_update(costs)
+
 

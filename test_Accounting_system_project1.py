@@ -328,7 +328,7 @@ def test_class_acc_sys_update_usual():
              )
     my_account_sys.update("Top IT Services", tax_type="tax scale", income=42000099, costs=10000000)
     assert my_account_sys.invoice("Top IT Services") == expected + (
-             expected + "| Top IT Services | 420000.99 | 100000.00 | tax scale | 74800.32 |"
+         "| Top IT Services | 420000.99 | 100000.00 | tax scale | 74800.32 |"
                 )
     # 200 000,99 * 0,32 = 64 000,3168 >above, round up 64 00,32 + 108 00 = 74 800,32
     assert my_account_sys.invoice("Foo Bar Baz") == expected + ( 
@@ -356,13 +356,13 @@ def test_class_acc_sys_update_not_all_changed():
     )
     my_account_sys.update("Foo Bar Baz", tax_type="lump-sum (10%)", costs=1000)
     assert my_account_sys.invoice("Foo Bar Baz") == expected + (
-                "| Top IT Services | 150.45 | 10.00 | lump-sum (10%) | 15.05 |"
+                "| Foo Bar Baz | 150.45 | 10.00 | lump-sum (10%) | 15.05 |"
             )
     # 15.45* 1510% - 15,045 round up 15,05
 
 def test_class_acc_sys_update_income_less_costs():
     Company1 = Company("Top IT Services", "lump-sum (10%)", 111, 20000000)
-    my_account_sys = AccountingSystem([Company1, Company2])
+    my_account_sys = AccountingSystem([Company1])
     assert my_account_sys.invoice("Top IT Services") == expected + (
             "| Top IT Services | 1.11 | 200000.00 | lump-sum (10%) | 0.11 |"
         )
@@ -370,6 +370,17 @@ def test_class_acc_sys_update_income_less_costs():
     assert my_account_sys.invoice("Top IT Services") == expected + (
         "| Top IT Services | 1.11 | 200000.00 | tax scale | 0.00 |"
     )
+
+def test_class_acc_sys_update_ass_zero():
+    Company1 = Company("Top IT Services", "lump-sum (10%)", 111, 20000000)
+    my_account_sys = AccountingSystem([Company1])
+    assert my_account_sys.invoice("Top IT Services") == expected + (
+                "| Top IT Services | 1.11 | 200000.00 | lump-sum (10%) | 0.11 |"
+            )
+    my_account_sys.update("Top IT Services", income=0)
+    assert my_account_sys.invoice("Top IT Services") == expected + (
+            "| Top IT Services | 0.00 | 200000.00 | lump-sum (10%) | 0.00 |"
+        )
 
 def test_class_acc_sys_update_invalid_data():
     Company1 = Company("Top IT Services", "lump-sum (10%)", 111, 20000000)
@@ -381,4 +392,4 @@ def test_class_acc_sys_update_invalid_data():
     with pytest.raises(ValueError):
         my_account_sys.update("Top IT Services",tax_type="not a tax type")
     with pytest.raises(ValueError):
-            my_account_sys.update("Top IT Services",costs=-100)
+        my_account_sys.update("Top IT Services",costs=-100)
