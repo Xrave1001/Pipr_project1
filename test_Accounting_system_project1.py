@@ -271,8 +271,8 @@ def test_class_acc_sys_tax_lump_sum_clean_inovice():
     assert my_account_sys.invoice("Foo Bar Baz") == expected + ( 
         "| Foo Bar Baz | 1500.00 | 200000.00 | lump-sum (15%) | 225.00 |"
         )
-    assert my_account_sys.invoice("Foo Bar Baz") == expected + ( 
-        "| Foo Bar Baz | 1700.00 | 200000.00 | lump-sum (17%) | 289.00 |"
+    assert my_account_sys.invoice("Restaurant") == expected + ( 
+        "| Restaurant | 1700.00 | 200000.00 | lump-sum (17%) | 289.00 |"
             )
 
 def test_class_acc_sys_tax_lump_sum_notclean_inovice():
@@ -281,9 +281,9 @@ def test_class_acc_sys_tax_lump_sum_notclean_inovice():
     Company3 = Company("Restaurant", "lump-sum (17%)", 17017, 20000000)
     my_account_sys = AccountingSystem([Company1, Company2, Company3])
     assert my_account_sys.invoice("Top IT Services") == expected + ( 
-        "| Top IT Services | 1.11 | 200000.00 | lump-sum (10%) | 0.12 |"
+        "| Top IT Services | 1.11 | 200000.00 | lump-sum (10%) | 0.11 |"
         )
-    # 1,11 * 11% = 0,1221 round down = 0,12
+    # 1,11 * 10% = 0,111 round down = 0,11
     assert my_account_sys.invoice("Foo Bar Baz") == expected + ( 
         "| Foo Bar Baz | 150.45 | 200000.00 | lump-sum (15%) | 22.57 |"
             )
@@ -299,9 +299,9 @@ def test_class_acc_sys_tax_lump_sum_notclean_edge_case_inovice():
     Company3 = Company("Restaurant", "lump-sum (17%)", 250, 20000000)
     my_account_sys = AccountingSystem([Company1, Company2, Company3])
     assert my_account_sys.invoice("Top IT Services") == expected + ( 
-        "| Top IT Services | 0.05 | 200000.00 | lump-sum (10%) | 0.12 |"
+        "| Top IT Services | 0.05 | 200000.00 | lump-sum (10%) | 0.01 |"
         )
-    # 0.05 * 11% = 0,005 round up = 0,01
+    # 0.05 * 10% = 0,005 round up = 0,01
     assert my_account_sys.invoice("Foo Bar Baz") == expected + ( 
         "| Foo Bar Baz | 33.30 | 200000.00 | lump-sum (15%) | 5.00 |"
             )

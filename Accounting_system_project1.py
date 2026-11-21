@@ -141,7 +141,7 @@ class AccountingSystem:
             raise ValueError("You cannot add empty company")
         self._all_companies.append(new_company)
 
-    def _hole_division(self, tax_mult: int) -> int:
+    def _whole_division(self, tax_mult: int) -> int:
         """
         Divides by 100 and rounds EXACTLY
         """
@@ -153,7 +153,7 @@ class AccountingSystem:
 
     def _format_price(self, price: int) -> str:
         """
-        Formats prices to zl:gr
+        Formats prices to zl.gr
         """
         rem = price % 100
         price = int(price // 100)
@@ -167,14 +167,25 @@ class AccountingSystem:
         if tax == "flat rate":
             tax_cost = max((income - costs) * 19, 0) 
             # If income netto is negative company pays no tax
-            return self._hole_division(tax_cost)
+            return self._whole_division(tax_cost)
         if tax == "tax scale":
             if (income - costs) <= 12000000:
                 tax_cost = (income - costs) * 12
-                return max((self._hole_division(tax_cost) - 360000), 0)
+                return max((self._whole_division(tax_cost) - 360000), 0)
+                # If income netto is negative company pays no tax
             elif (income - costs) > 12000000:
                 tax_cost = (income - costs - 12000000) * 32
-                return (self._hole_division(tax_cost) + 1080000)
+                return (self._whole_division(tax_cost) + 1080000)
+        if tax in ["lump-sum (10%)", "lump-sum (15%)", "lump-sum (17%)"]:
+            if "10" in tax:
+                multi = 10
+            elif "15" in tax:
+                multi = 15
+            elif "17" in tax:
+                multi = 17
+            tax_cost = income * multi
+            return self._whole_division(tax_cost)
+        
             
     def invoice(self, name: String) -> String:
         """
