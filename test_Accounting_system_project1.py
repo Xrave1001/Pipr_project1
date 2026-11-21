@@ -393,3 +393,21 @@ def test_class_acc_sys_update_invalid_data():
         my_account_sys.update("Top IT Services",tax_type="not a tax type")
     with pytest.raises(ValueError):
         my_account_sys.update("Top IT Services",costs=-100)
+
+def test_class_acc_sys_repr():
+    Company1 = Company("Top IT Services", "flat rate", 120, 100) 
+    Company2 = Company("Private Hospital", "tax scale", 13437152, 10000000) 
+    Company3 = Company("Building company", "tax scale", 42000099, 10000000) 
+    Company4 = Company("Supermarket", "lump-sum (10%)", 111, 20000000)
+    Company5 = Company("Foo Bar Baz", "lump-sum (15%)", 15045, 20000000)
+    Company6 = Company("Restaurant", "lump-sum (17%)", 17017, 20000000)
+    my_account_sys = AccountingSystem([Company1, Company2, Company3, Company4, Company5, Company6])
+    assert repr(my_account_sys) == (
+        "| Company name | Taxation Form | Tax Due |\n"
+        "| Top IT Services | flat rate | 0.04 |\n"
+        "| Private Hospital | tax scale | 524.58 |\n"
+        "| Building company | tax scale | 74800.32 |\n"
+        "| Supermarket | lump-sum (10%) | 0.11 |\n"
+        "| Foo Bar Baz | lump-sum (15%) | 22.57 |\n"
+        "| Restaurant | lump-sum (17%) | 28.93 |\n"
+    )

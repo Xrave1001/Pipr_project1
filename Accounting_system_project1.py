@@ -15,7 +15,7 @@ class Company:
     """
     all_tax_types = ["flat rate", "lump-sum (10%)", "lump-sum (15%)", "lump-sum (17%)", "tax scale"]
 
-    def __init__(self, name: String, tax_type: String, income: int , costs: int, tax_val=0):
+    def __init__(self, name: String, tax_type: str, income: int, costs: int, tax_val=0):
         """
         Creates instance of class Company
         """
@@ -214,5 +214,13 @@ class AccountingSystem:
             company.income_update(income)
         if costs is not None:
             company.costs_update(costs)
+
+    def __repr__(self):
+        message = "| Company name | Taxation Form | Tax Due |\n"
+        for company in self._all_companies:
+            tax_no_form = self._final_tax(company.tax_type(), company.income(), company.costs())
+            Tax_due = self._format_price(tax_no_form)
+            message = message + f"| {company.name()} | {company.tax_type()} | {Tax_due} |\n"
+        return message
 
 
