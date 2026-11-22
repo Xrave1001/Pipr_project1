@@ -104,6 +104,12 @@ def test_class_accounting_system_create_usual():
     assert my_account_sys.all_companies() == [Company1, Company2]
 
 
+def test_class_accounting_system_get_all_companies_copy():
+    Company1 = Company("Top IT Services", "flat rate", 10000, 3000)
+    my_account_sys = AccountingSystem([Company1])
+    my_account_sys.all_companies().append("trash")
+    assert my_account_sys.all_companies() == [Company1]
+
 def test_class_accounting_system_create_no_company():
     my_account_sys = AccountingSystem()
     assert my_account_sys.all_companies() == []
@@ -129,13 +135,12 @@ def test_class_accounting_system_add_empty_company():
     with pytest.raises(ValueError):
         my_account_sys.add_company(None)
 
-
 def test_class_accounting_system_add_same_company():
     Company1 = Company("Top IT Services", "flat rate", 10000, 3000)
     my_account_sys = AccountingSystem([Company1])
     with pytest.raises(ValueError):
         my_account_sys.add_company(Company1)
-     
+
 
 def test_class_accounting_system_tax_type_flat_rate_clean_count_tax():
     Company1 = Company("Top IT Services", "flat rate", 10000, 3000)

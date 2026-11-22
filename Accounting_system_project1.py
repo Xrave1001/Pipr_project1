@@ -10,8 +10,6 @@ class Company:
     :type income: int
     :param cost: company's cost
     :type cost: int
-    :param tax_val: amount of tax company has yet to pay
-    :type income: int
     """
     all_tax_types = [
         "flat rate",
@@ -113,7 +111,9 @@ class AccountingSystem:
     :type name: list
     """
     def __init__(self, all_companies=None):
-
+        """
+        Creates instance of class AccountingSystem
+        """
         if all_companies:
             names = []
             for company in all_companies:
@@ -121,15 +121,15 @@ class AccountingSystem:
                 if len(names) > len(set(names)):
                     raise ValueError
 
-        self._all_companies = all_companies if all_companies else []
+        self._all_companies = all_companies[:] if all_companies else []
 
     def all_companies(self):
         """
         returns list of all stored companies
         """
-        return self._all_companies
+        return self._all_companies.copy()
 
-    def add_company(self, new_company):
+    def add_company(self, new_company: Company):
         """
         adds new company
         """
@@ -161,19 +161,29 @@ class AccountingSystem:
         price = int(price // 100)
         return f"{price}.{rem:02d}"
 
-    def _find_company(self, name):
+    def _find_company(self, name: str) -> Company:
+        """
+        returns refrence to a company with given name in the list all_companies
+        """
+
         for company in self._all_companies:
             if company.name() == name:
                 return company
         raise ValueError
 
-    def _unpack_company(self, company):
+    def _unpack_company(self, company: Company) -> tuple:
+        """
+        unpacks basic company's attributes
+        """
         tax_type = company.tax_type()
         income = company.income()
         costs = company.costs()
         return tax_type, income, costs
 
-    def count_tax(self, name):
+    def count_tax(self, name: str) -> int:
+        """
+        returns a result of _final_tax for given company
+        """
         company = self._find_company(name)
         tax_type, income, costs = self._unpack_company(company)
         return self._final_tax(tax_type, income, costs)
@@ -212,7 +222,6 @@ class AccountingSystem:
 
         company = self._find_company(name)
         tax_type, income, costs = self._unpack_company(company)
-
         tax_no_fm = self._final_tax(tax_type, income, costs)
         Income_fm = self._format_price(income)
         Costs_fm = self._format_price(costs)
@@ -220,12 +229,15 @@ class AccountingSystem:
 
         invoice = (
             f"| Company's name | Income | Costs | Tax Type | Tax due |\n"
-            f"| {company.name()} | {Income_fm} | {Costs_fm} | {tax_type} | {Tax_due} |"
+            f"| {name} | {Income_fm} | {Costs_fm} | {tax_type} | {Tax_due} |"
         )
 
         return invoice
 
     def update(self, name=None, tax_type=None, income=None, costs=None):
+        """
+        Allows to change given company attributes
+        """
         # refrence to the same company
         company = self._find_company(name)
         if tax_type is not None:
@@ -236,10 +248,14 @@ class AccountingSystem:
             company.costs_update(costs)
 
     def __repr__(self):
+        """
+        Returns text description of class
+        """
         message = "| Company name | Taxation Form | Tax Due |\n"
         for company in self._all_companies:
             tax_type, income, costs = self._unpack_company(company)
+            name = company.name()
             tax_no_form = self._final_tax(tax_type, income, costs)
             Tax_due = self._format_price(tax_no_form)
-            message = message + f"| {company.name()} | {tax_type} | {Tax_due} |\n"
+            message = message + f"| {name} | {tax_type} | {Tax_due} |\n"
         return message
