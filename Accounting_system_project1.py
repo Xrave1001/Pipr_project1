@@ -25,7 +25,6 @@ class Company:
         tax_type: str,
         income: int,
         costs: int,
-        tax_val=0
     ):
         """
         Creates instance of class Company
@@ -42,7 +41,6 @@ class Company:
         self._taxation_type = tax_type
         self._income = income
         self._costs = costs
-        self._taxation = tax_val
 
     def name(self) -> str:
         """
@@ -92,6 +90,9 @@ class Company:
             raise ValueError("Company cannot have negative costs")
         self._costs = new_costs
 
+    def Same(self):
+        return Company(self._name, self._taxation_type, self._income, self._costs)
+    
     def __repr__(self):
         """
         returns text representation of company
@@ -121,7 +122,10 @@ class AccountingSystem:
                 if len(names) > len(set(names)):
                     raise ValueError
 
-        self._all_companies = all_companies[:] if all_companies else []
+        self._all_companies = []
+        if all_companies:
+            for company in all_companies:
+                self._all_companies.append(company.Same())
 
     def all_companies(self):
         """
@@ -141,7 +145,7 @@ class AccountingSystem:
                 names.append(company.name())
                 if len(names) > len(set(names)):
                     raise ValueError("You cannot add already existing company")
-        self._all_companies.append(new_company)
+        self._all_companies.append(new_company.Same())
 
     def _whole_division(self, tax_mult: int) -> int:
         """
@@ -165,7 +169,6 @@ class AccountingSystem:
         """
         returns refrence to a company with given name in the list all_companies
         """
-
         for company in self._all_companies:
             if company.name() == name:
                 return company
