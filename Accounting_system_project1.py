@@ -1,4 +1,7 @@
 
+
+
+
 class Company:
     """
     Class Company. Contains attributes:
@@ -91,8 +94,12 @@ class Company:
         self._costs = new_costs
 
     def Same(self):
-        return Company(self._name, self._taxation_type, self._income, self._costs)
-    
+        name = self._name
+        tax_type = self._taxation_type
+        income = self._income
+        costs = self._costs
+        return Company(name, tax_type, income, costs)
+
     def __repr__(self):
         """
         returns text representation of company
@@ -131,7 +138,10 @@ class AccountingSystem:
         """
         returns list of all stored companies
         """
-        return self._all_companies.copy()
+        all_companies = []
+        for company in self._all_companies:
+            all_companies.append(company.Same())
+        return all_companies
 
     def add_company(self, new_company: Company):
         """
@@ -243,6 +253,7 @@ class AccountingSystem:
         """
         # refrence to the same company
         company = self._find_company(name)
+
         if tax_type is not None:
             company.tax_type_update(tax_type)
         if income is not None:

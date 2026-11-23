@@ -107,22 +107,46 @@ def test_class_accounting_system_create_usual():
     Company1 = Company("Top IT Services", "flat rate", 1000, 0)
     Company2 = Company("Private School", "flat rate", 1000, 0)
     my_account_sys = AccountingSystem([Company1, Company2])
-    assert repr(my_account_sys) == (
-        "| Company name | Taxation Form | Tax Due |\n"
-        "| Top IT Services | flat rate | 1.90 |\n"
-        "| Private School | flat rate | 1.90 |\n"
-
+    assert not my_account_sys.all_companies() == [Company1, Company2]
+    assert repr(my_account_sys.all_companies()[0]) == (
+        f'This is {"Top IT Services"}.'
+        f'Paying tax_type:{"flat rate"}.'
+        f'With income:{1000}.'
+        f'With costs:{0}.'
     )
+    assert repr(my_account_sys.all_companies()[1]) == (
+            f'This is {"Private School"}.'
+            f'Paying tax_type:{"flat rate"}.'
+            f'With income:{1000}.'
+            f'With costs:{0}.'
+        )
+
+
+def test_class_accounting_system_create_no_access():
+    Company1 = Company("Top IT Services", "flat rate", 1000, 0)
+    Company2 = Company("Private School", "flat rate", 1000, 0)
+    my_account_sys = AccountingSystem([Company1, Company2])
+    Company1.income_update(0)
+    assert repr(my_account_sys.all_companies()[0]) == (
+                f'This is {"Top IT Services"}.'
+                f'Paying tax_type:{"flat rate"}.'
+                f'With income:{1000}.'
+                f'With costs:{0}.'
+        )
+
+    assert repr(my_account_sys.all_companies()[1]) == (
+               f'This is {"Private School"}.'
+               f'Paying tax_type:{"flat rate"}.'
+               f'With income:{1000}.'
+               f'With costs:{0}.'
+        )
 
 
 def test_class_accounting_system_get_all_companies_copy():
     Company1 = Company("Top IT Services", "flat rate", 1000, 0)
     my_account_sys = AccountingSystem([Company1])
     my_account_sys.all_companies().append("trash")
-    assert repr(my_account_sys) == (
-        "| Company name | Taxation Form | Tax Due |\n"
-        "| Top IT Services | flat rate | 1.90 |\n"
-    )
+    assert "trash" not in my_account_sys.all_companies()
 
 
 def test_class_accounting_system_create_no_company():
@@ -146,6 +170,7 @@ def test_class_accounting_system_add_company_usual():
             "| Top IT Services | flat rate | 1.90 |\n"
             "| Private School | flat rate | 1.90 |\n"
     )
+
 
 def test_class_accounting_system_add_empty_company():
     Company1 = Company("Top IT Services", "flat rate", 10000, 3000)
