@@ -101,6 +101,7 @@ def test_class_company_same():
     Company1 = Company("Top IT Services", "tax scale", 10000, 3000)
     Company2 = Company1.Same()
     assert not Company1 == Company2
+    assert repr(Company1) == repr(Company2)
 
 
 def test_class_accounting_system_create_usual():
@@ -165,11 +166,19 @@ def test_class_accounting_system_add_company_usual():
     Company2 = Company("Private School", "flat rate", 1000, 0)
     my_account_sys = AccountingSystem([Company1])
     my_account_sys.add_company(Company2)
-    assert repr(my_account_sys) == (
-            "| Company name | Taxation Form | Tax Due |\n"
-            "| Top IT Services | flat rate | 1.90 |\n"
-            "| Private School | flat rate | 1.90 |\n"
-    )
+    assert repr(my_account_sys.all_companies()[0]) == (
+                    f'This is {"Top IT Services"}.'
+                    f'Paying tax_type:{"flat rate"}.'
+                    f'With income:{1000}.'
+                    f'With costs:{0}.'
+            )
+    
+    assert repr(my_account_sys.all_companies()[1]) == (
+                   f'This is {"Private School"}.'
+                   f'Paying tax_type:{"flat rate"}.'
+                   f'With income:{1000}.'
+                   f'With costs:{0}.'
+            )
 
 
 def test_class_accounting_system_add_empty_company():
@@ -193,10 +202,18 @@ def test_class_accounting_system_add_same_company():
         my_account_sys.add_company(Company1)
 
 
+def test_class_accounting_system_invalid_name_count_tax():
+    Company1 = Company("Top IT Services", "tax scale", 32000000, 20000000)
+    my_account_sys = AccountingSystem([Company1])
+    with pytest.raises(ValueError):
+        my_account_sys.invoice("Foo Bar Baz")
+
+
 def test_class_accounting_system_tax_type_flat_rate_clean_count_tax():
     Company1 = Company("Top IT Services", "flat rate", 10000, 3000)
     my_account_sys = AccountingSystem([Company1])
     assert my_account_sys.count_tax("Top IT Services") == 1330
+    # 10 000 - 3000 = 7000, 7000 * 19% = 1330
 
 
 def test_class_accounting_system_tax_type_flat_rate_not_clean_count_tax():
@@ -204,13 +221,16 @@ def test_class_accounting_system_tax_type_flat_rate_not_clean_count_tax():
     Company2 = Company("Private School", "flat rate", 112, 100)
     my_account_sys = AccountingSystem([Company1, Company2])
     assert my_account_sys.count_tax("Top IT Services") == 4
-    # rounding up 20*0,19=3,8 - first dec (counting in gr) place is rounded up
+    # 120 - 100 = 20, 20*0,19=3,8
+    # first decimal place (counting in gr) is rounded up
+    # 3,8 ~ 4
     assert my_account_sys.count_tax("Private School") == 2
-    # rounding down 12 * 0,19 = 2,28 - round down
+    # 112 - 100 = 12, 12 * 0,19 = 2,28
+    # rounding down 2,28 ~ 2
 
 
 def test_class_accounting_system_tax_type_flat_rate_costs_greater_count_tax():
-    Company1 = Company("Top IT Services", "flat rate", 100, 200)
+    Company1 = Company("Top IT Services", "flat rate", 100, 500)
     my_account_sys = AccountingSystem([Company1])
     assert my_account_sys.count_tax("Top IT Services") == 0
     # costs > income, company cannot pay tax
@@ -220,40 +240,63 @@ def test_class_accounting_system_tax_type_flat_rate_edge_case_count_tax():
     Company1 = Company("Top IT Services", "flat rate", 150, 100)
     my_account_sys = AccountingSystem([Company1])
     assert my_account_sys.count_tax("Top IT Services") == 10
-    # rounding up 50 * 0,19 = 9,5
+    # 150 - 50,  50 * 0,19 = 9,5
+    # rounding up = 10
 
 
-def test_class_accounting_system_tax_type_tax_scale_bel_3600_count_tax():
+def test_class_accounting_system_tax_type_flat_rate_zero_count_tax():
     Company1 = Company("Top IT Services", "flat rate", 100, 100)
     my_account_sys = AccountingSystem([Company1])
     assert my_account_sys.count_tax("Top IT Services") == 0
+
+
+def test_class_accounting_system_tax_type_tax_scale_zero_bel_count_tax():
+    Company1 = Company("Top IT Services", "tax scale", 100, 100)
+    my_account_sys = AccountingSystem([Company1])
+    assert my_account_sys.count_tax("Top IT Services") == 0
+    # <=120 000 00: below
 
 
 def test_class_accounting_system_tax_type_tax_scale_clean_bel_count_tax():
     Company1 = Company("Top IT Services", "tax scale", 7000000, 1000000)
     my_account_sys = AccountingSystem([Company1])
     assert my_account_sys.count_tax("Top IT Services") == 360000
-    # 60 000 * 0,12 - 3600 = 3600
+    # 70 00000 - 10 00000 = 60 00000
+    # <=120 000 00: below
+    # 60 00000 * 0,12 - 360000 = 360000
 
 
 def test_class_accounting_system_tax_type_tax_scale_notclean_bel_count_tax():
     Company1 = Company("Top IT Services", "tax scale", 13437152, 10000000)
     Company2 = Company("Private School", "tax scale", 13768932, 10000000)
-    my_account_sys = AccountingSystem([Company1, Company2])
+    Company3 = Company("Foo Bar", "tax scale", 10000000, 1111112)
+    my_account_sys = AccountingSystem([Company1, Company2, Company3])
     assert my_account_sys.count_tax("Top IT Services") == 52458
-    # 34 371,52 * 0,12 = 4124,5824 <below, round down, 4124,58-3600 = 524,58
+    # <=120 000 00: below,
+    # 34 37152 * 0,12 = 412458,24 round down,
+    # 412458-360000 = 52458
     assert my_account_sys.count_tax("Private School") == 92272
-    # 37 689 * 0,12 = 4522,7184 <below, round up 4522,72 - 3600 = 922,72
+    # <=120 000 00
+    # 3 768 932 * 0,12 = 452271,84, round up
+    # 452272 - 360000 = 92272
+    assert my_account_sys.count_tax("Foo Bar") == 706667
+    # 10 000 000 - 1 111 112 = 8 888 888
+    # <=120 000 00
+    # 8 888 888 * 0,12 = 10 66 666,56
+    # round up
+    # 10 66 667 - 36 00 00 = 706667
 
 
-def test_class_accounting_system_tax_type_tax_scale_zero_above_count_tax2():
+def test_class_accounting_system_tax_type_tax_scale_zero_bel_count_tax2():
     Company1 = Company("Top IT Services", "tax scale", 22000000, 10000000)
     my_account_sys = AccountingSystem([Company1])
     assert my_account_sys.count_tax("Top IT Services") == 1080000
+    # 22000000 - 10000000 = 120 000 00
+    # 120 000 00 * 12% - 3600 = 1 080 000
 
 
-def test_class_accounting_system_tax_type_tax_scale_zero_bel_count_tax():
-    Company1 = Company("Top IT Services", "tax scale", 13000000, 10000000)
+def test_class_accounting_system_tax_type_tax_scale_costs_greater_count_tax():
+    Company1 = Company("Top IT Services", "tax scale", 1, 10000000)
     my_account_sys = AccountingSystem([Company1])
     assert my_account_sys.count_tax("Top IT Services") == 0
 
@@ -262,34 +305,33 @@ def test_class_accounting_system_tax_type_tax_scale_clean_above_count_tax():
     Company1 = Company("Top IT Services", "tax scale", 15000000, 2000000)
     my_account_sys = AccountingSystem([Company1])
     assert my_account_sys.count_tax("Top IT Services") == 1400000
-    # 150k - 20k = 130 000 > above, 130k - 120k = 10
-    # 10 * 32% = 3200 3200+10800=14000
+    # 150 000 00 - 20 000 00 = 130 000 00
+    # 120 000 00 <above
+    # 130 000 00 - 120 00000 = 10 00 00
+    # 100000 * 32% = 3200 320000+1080000=1400000
 
 
 def test_class_accounting_system_tax_type_tax_scale_notclean_above_count_tax():
     Company1 = Company("Top IT Services", "tax scale", 42000099, 10000000)
     Company2 = Company("Private School", "tax scale", 42000032, 10000000)
-    my_account_sys = AccountingSystem([Company1, Company2])
+    Company3 = Company("Foo Bar", "tax scale", 12000034, 1)
+    my_account_sys = AccountingSystem([Company1, Company2, Company3])
     assert my_account_sys.count_tax("Top IT Services") == 7480032
-    # 200 000,99 * 0,32 = 64 000,3168 >above, round up
-    # 64 00,32 + 108 00 = 74 800,32
+    # 120 000 00 <above
+    # 200 00099 * 0,32 = 64 00031,68
+    # round up
+    # 64 0032 + 108 00 00 = 74 80032
     assert my_account_sys.count_tax("Private School") == 7480010
-    # 200 000,32 * 0,32 = 64 000,1024 >above, round down
-    # 64 00,10 + 108 00 = 74 800,10
-
-
-def test_class_accounting_system_tax_type_scale_120k_count_tax():
-    Company1 = Company("Top IT Services", "tax scale", 32000000, 20000000)
-    my_account_sys = AccountingSystem([Company1])
-    assert my_account_sys.count_tax("Top IT Services") == 1080000
-    # 120 000 *0,12 = 14 400 , 14 400 - 3600 = 10 800
-
-
-def test_class_accounting_system_invalid_name_count_tax():
-    Company1 = Company("Top IT Services", "tax scale", 32000000, 20000000)
-    my_account_sys = AccountingSystem([Company1])
-    with pytest.raises(ValueError):
-        my_account_sys.invoice("Foo Bar Baz")
+    # 120 000 00 <above
+    # 200 00032 * 0,32 = 64 00010,24
+    # round down
+    # 64 0010 + 108 00 00 = 74 80010
+    assert my_account_sys.count_tax("Foo Bar") == 1080011
+    # 120 000 00 <above
+    # 12000034 - 120 000 00 - 1 = 33
+    # 33 * 32% = 10,56
+    # round up
+    # 108 00 + 11 = 108 00 11
 
 
 def test_class_acc_sys_tax_lump_sum_clean_count_tax():
@@ -308,11 +350,11 @@ def test_class_acc_sys_tax_lump_sum_notclean_count_tax():
     Company3 = Company("Restaurant", "lump-sum (17%)", 17017, 20000000)
     my_account_sys = AccountingSystem([Company1, Company2, Company3])
     assert my_account_sys.count_tax("Top IT Services") == 11
-    # 1,11 * 10% = 0,111 round down = 0,11
+    # 111 * 10% = 011,1 round down = 11
     assert my_account_sys.count_tax("Foo Bar Baz") == 2257
-    # 150,45 * 15% = 22,5675 round up = 22,57
+    # 15045 * 15% = 2256,75 round up = 2257
     assert my_account_sys.count_tax("Restaurant") == 2893
-    # 170,17 * 17 % = 28,9289 round up 28,93
+    # 17017 * 17 % = 2892,89 round up 2893
 
 
 def test_class_acc_sys_tax_lump_sum_notclean_edge_case_count_tax():
@@ -321,11 +363,11 @@ def test_class_acc_sys_tax_lump_sum_notclean_edge_case_count_tax():
     Company3 = Company("Restaurant", "lump-sum (17%)", 250, 20000000)
     my_account_sys = AccountingSystem([Company1, Company2, Company3])
     assert my_account_sys.count_tax("Top IT Services") == 1
-    # 0.05 * 10% = 0,005 round up = 0,01
+    # 5 * 10% = 000,5 round up = 1
     assert my_account_sys.count_tax("Foo Bar Baz") == 500
-    # 33.30 * 15% = 4.995 round up = 5.00
+    # 3330 * 15% = 499,5 round up = 500
     assert my_account_sys.count_tax("Restaurant") == 43
-    # 2.5 * 17 % = 0.425 round up 0.43
+    # 25 * 17 % = 042,5 round up 43
 
 
 def test_class_acc_sys_tax_lump_sum_zero_count_tax():
