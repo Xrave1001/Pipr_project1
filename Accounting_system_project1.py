@@ -1,5 +1,30 @@
+class Negative_Money(Exception):
+    def __init__(self, value):
+        super().__init__("Value of money cannot be negative")
 
 
+class Not_a_tax_type(Exception):
+    def __init__(self, value):
+        super().__init__(
+            "Tax type has to belong to:"
+            "flat rate",
+            "lump-sum (10%)",
+            "lump-sum (15%)",
+            "lump-sum (17%)",
+            "tax scale"
+            )
+
+
+class Empty_name(Exception):
+    pass
+
+
+class Company_not_found(Exception):
+    pass
+
+
+class Same_company(Exception):
+    pass
 
 
 class Company:
@@ -33,13 +58,13 @@ class Company:
         Creates instance of class Company
         """
         if not name:
-            raise ValueError("Name cannot be empty")
+            raise Empty_name("Name cannot be empty")
         elif income < 0:
-            raise ValueError("Company cannot have negative income")
+            raise Negative_Money(income)
         elif costs < 0:
-            raise ValueError("Company cannot have negative costs")
+            raise Negative_Money(costs)
         elif tax_type not in Company.all_tax_types:
-            raise ValueError("Not a valid type of tax")
+            raise Not_a_tax_type(tax_type)
         self._name = name
         self._taxation_type = tax_type
         self._income = income
@@ -62,7 +87,7 @@ class Company:
         Allows to change company's tax type
         """
         if new_tax_type not in Company.all_tax_types:
-            raise ValueError("Not a valid type of tax")
+            raise Not_a_tax_type(new_tax_type)
         self._taxation_type = new_tax_type
 
     def income(self) -> int:
@@ -76,7 +101,7 @@ class Company:
         Allows to change company's income
         """
         if new_income < 0:
-            raise ValueError("Company cannot have negative income")
+            raise Negative_Money(new_income)
         self._income = new_income
 
     def costs(self) -> int:
@@ -90,7 +115,7 @@ class Company:
         Allows to change company's costs
         """
         if new_costs < 0:
-            raise ValueError("Company cannot have negative costs")
+            raise Negative_Money(new_costs)
         self._costs = new_costs
 
     def Same(self):
@@ -127,7 +152,7 @@ class AccountingSystem:
             for company in all_companies:
                 names.append(company.name())
                 if len(names) > len(set(names)):
-                    raise ValueError
+                    raise Same_company("all companies have to be different")
 
         self._all_companies = []
         if all_companies:
@@ -148,13 +173,15 @@ class AccountingSystem:
         adds new company
         """
         if not new_company:
-            raise ValueError("You cannot add empty company")
+            raise Empty_name("You cannot add empty company")
         else:
             names = [new_company.name()]
             for company in self._all_companies:
                 names.append(company.name())
                 if len(names) > len(set(names)):
-                    raise ValueError("You cannot add already existing company")
+                    raise Same_company(
+                        "You cannot add already existing company"
+                        )
         self._all_companies.append(new_company.Same())
 
     def _whole_division(self, tax_mult: int) -> int:
@@ -182,7 +209,7 @@ class AccountingSystem:
         for company in self._all_companies:
             if company.name() == name:
                 return company
-        raise ValueError
+        raise Company_not_found
 
     def _unpack_company(self, company: Company) -> tuple:
         """

@@ -1,5 +1,13 @@
 import pytest
-from Accounting_system_project1 import Company, AccountingSystem
+from Accounting_system_project1 import (
+    Company,
+    AccountingSystem,
+    Negative_Money,
+    Not_a_tax_type,
+    Empty_name,
+    Company_not_found,
+    Same_company
+)
 
 
 def test_class_create_company_usual():
@@ -17,22 +25,22 @@ def test_class_create_company_usual():
 
 
 def test_class_create_company_empty_name():
-    with pytest.raises(ValueError):
+    with pytest.raises(Empty_name):
         Company("", "tax scale", 10000, 3000)
 
 
 def test_class_create_company_negative_tax():
-    with pytest.raises(ValueError):
+    with pytest.raises(Not_a_tax_type):
         Company("IT services", "not a tax scale", 10000, 3000)
 
 
 def test_class_create_company_negative_income():
-    with pytest.raises(ValueError):
+    with pytest.raises(Negative_Money):
         Company("Top IT Services", "tax scale", -10000,  3000)
 
 
 def test_class_create_company_negative_costs():
-    with pytest.raises(ValueError):
+    with pytest.raises(Negative_Money):
         Company("Top IT Services", "tax scale", 10000, -9999)
 
 
@@ -69,19 +77,19 @@ def test_class_company_update_typical():
 
 def test_class_company_update_not_typical_tax_type():
     Company1 = Company("Top IT Services", "tax scale", 10000, 3000,)
-    with pytest.raises(ValueError):
+    with pytest.raises(Not_a_tax_type):
         Company1.tax_type_update(new_tax_type="not a tax type")
 
 
 def test_class_company_update_negative_income():
     Company1 = Company("Top IT Services", "tax scale", 10000, 3000)
-    with pytest.raises(ValueError):
+    with pytest.raises(Negative_Money):
         Company1.income_update(new_income=-300)
 
 
 def test_class_company_update_negative_costs():
     Company1 = Company("Top IT Services", "tax scale", 10000, 3000)
-    with pytest.raises(ValueError):
+    with pytest.raises(Negative_Money):
         Company1.costs_update(new_costs=-300)
 
 
@@ -157,7 +165,7 @@ def test_class_accounting_system_create_no_company():
 
 def test_class_accounting_system_create_with_same_company():
     Company1 = Company("Top IT Services", "flat rate", 10000, 3000)
-    with pytest.raises(ValueError):
+    with pytest.raises(Same_company):
         AccountingSystem([Company1, Company1, Company1])
 
 
@@ -172,7 +180,7 @@ def test_class_accounting_system_add_company_usual():
                     f'With income:{1000}.'
                     f'With costs:{0}.'
             )
-    
+
     assert repr(my_account_sys.all_companies()[1]) == (
                    f'This is {"Private School"}.'
                    f'Paying tax_type:{"flat rate"}.'
@@ -184,7 +192,7 @@ def test_class_accounting_system_add_company_usual():
 def test_class_accounting_system_add_empty_company():
     Company1 = Company("Top IT Services", "flat rate", 10000, 3000)
     my_account_sys = AccountingSystem([Company1])
-    with pytest.raises(ValueError):
+    with pytest.raises(Empty_name):
         my_account_sys.add_company(None)
 
 
@@ -198,14 +206,14 @@ def test_class_accounting_system_add_company_no_edit():
 def test_class_accounting_system_add_same_company():
     Company1 = Company("Top IT Services", "flat rate", 10000, 3000)
     my_account_sys = AccountingSystem([Company1])
-    with pytest.raises(ValueError):
+    with pytest.raises(Same_company):
         my_account_sys.add_company(Company1)
 
 
 def test_class_accounting_system_invalid_name_count_tax():
     Company1 = Company("Top IT Services", "tax scale", 32000000, 20000000)
     my_account_sys = AccountingSystem([Company1])
-    with pytest.raises(ValueError):
+    with pytest.raises(Company_not_found):
         my_account_sys.invoice("Foo Bar Baz")
 
 
@@ -532,13 +540,13 @@ def test_class_acc_sys_update_ass_zero():
 def test_class_acc_sys_update_invalid_data():
     Company1 = Company("Top IT Services", "lump-sum (10%)", 111, 20000000)
     my_account_sys = AccountingSystem([Company1])
-    with pytest.raises(ValueError):
+    with pytest.raises(Company_not_found):
         my_account_sys.update("", income=4200)
-    with pytest.raises(ValueError):
+    with pytest.raises(Negative_Money):
         my_account_sys.update("Top IT Services", income=-200)
-    with pytest.raises(ValueError):
+    with pytest.raises(Not_a_tax_type):
         my_account_sys.update("Top IT Services", tax_type="not a tax type")
-    with pytest.raises(ValueError):
+    with pytest.raises(Negative_Money):
         my_account_sys.update("Top IT Services", costs=-100)
 
 
