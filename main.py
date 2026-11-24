@@ -52,8 +52,9 @@ def main():
         what_to_do = str(input(
             "What do you want to do:\n"
             "enter 1 to add Company\n"
-            "enter 2 to print a invoice\n"
+            "enter 2 to print an invoice\n"
             "enter 3 to print all companies\n"
+            "enter 4 to update company\n"
             ))
         if what_to_do == "1":
             try:
@@ -71,12 +72,50 @@ def main():
         elif what_to_do == "3":
             print(repr(my_accounting))
 
+        elif what_to_do == "4":
+            try:
+                name = str(input("Name of company:\n"))
+                tax_type = str(input(
+                    "Tax type of company (press enter to skip):\n"
+                    ))
+                income = input(
+                    "Enter income of company (press enter to skip):\n"
+                    )
+                costs = input(
+                    "Enter costs of company (press enter to skip):\n"
+                    )
+                if not tax_type:
+                    tax_type = None
+                if not income:
+                    income = None
+                else:
+                    income = int(income)
+                if not costs:
+                    costs = None
+                else:
+                    costs = int(costs)
+                my_accounting.update(name, tax_type, income, costs)
+            except Negative_Money:
+                print("Income and costs have to be a positive number\n")
+            except Not_a_tax_type:
+                print(
+                    "Tax type has to belong to:\n"
+                    "flat rate\n",
+                    "lump-sum (10%)\n",
+                    "lump-sum (15%)\n",
+                    "lump-sum (17%)\n",
+                    "tax scale\n"
+                        )
+            except Empty_name:
+                print("Name of company cannot be empty\n")
+
         else:
             print(
                 "Not a valid command.\n"
                 "enter 1 to add Company\n"
                 "enter 2 to print a invoice\n"
                 "enter 3 to print all companies\n"
+                "enter 4 to update company\n"
                 )
 
 
