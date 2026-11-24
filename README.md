@@ -8,7 +8,7 @@ Program służy do prowadzenia biura księgowości. Pozwala on na:
 -wyświetlanie całego zestawienia firm
 
 ## 2 Opis uruchomienia
-Właściwy program dla użytkownika znajduję się w pliku main. Należy uruchomić program w wersji Python 3.14.4 oraz zaimportować biblioteke pytest.
+Właściwy program dla użytkownika znajduję się w pliku main. Należy uruchomić program w wersji Python 3.14.4 oraz zaimportować biblioteke pytest do pliku test_Accounting_system_project1.py
 
 ## 3 Sposób użycia
 1. Należy wprowadzić bazową liczbę firm jakie chcemy dodać do naszego biura.
@@ -20,6 +20,64 @@ Właściwy program dla użytkownika znajduję się w pliku main. Należy uruchom
 - 4 - aktualizowanie danych wybranej firmy
 Program działa w pętli więc można dowolnie z niego korzystać
 W przypadku wprowadzenia nieprawidłowych danych program poprosi o ponowne wprowadzenie prawidłowych wartości
+
+Enter number of companies:
+1
+Name of company:
+Foo Bar 
+Tax type of company:
+flat rate
+Enter income of company:
+100000
+Enter costs of company:
+3000 
+What do you want to do:
+enter 1 to add Company
+enter 2 to print an invoice
+enter 3 to print all companies
+enter 4 to update company
+1
+Name of company:
+IT SERVICES 
+Tax type of company:
+tax scale
+Enter income of company:
+10000
+Enter costs of company:
+300 
+What do you want to do:
+enter 1 to add Company
+enter 2 to print an invoice
+enter 3 to print all companies
+enter 4 to update company
+2
+Enter a name of company:
+Foo Bar
+| Company's name | Income | Costs | Tax Type | Tax due |
+| Foo Bar | 1000.00 | 30.00 | flat rate | 184.30 |
+What do you want to do:
+enter 1 to add Company
+enter 2 to print an invoice
+enter 3 to print all companies
+enter 4 to update company
+4
+Name of company:
+Foo Bar
+Tax type of company (press enter to skip):
+lump-sum (10%)  
+Enter income of company (press enter to skip):
+300000000
+Enter costs of company (press enter to skip):
+9000
+What do you want to do:
+enter 1 to add Company
+enter 2 to print an invoice
+enter 3 to print all companies
+enter 4 to update company
+3
+| Company name | Taxation Form | Tax Due |
+| Foo Bar | lump-sum (10%) | 300000.00 |
+| IT SERVICES | tax scale | 0.00 |
 
 ## 4 Struktura rozwiązania
 
