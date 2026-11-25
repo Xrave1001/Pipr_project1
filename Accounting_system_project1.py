@@ -7,10 +7,10 @@ class Not_a_tax_type(Exception):
     def __init__(self, value):
         super().__init__(
             "Tax type has to belong to:"
-            "flat rate",
-            "lump-sum (10%)",
-            "lump-sum (15%)",
-            "lump-sum (17%)",
+            "flat rate"
+            "lump-sum (10%)"
+            "lump-sum (15%)"
+            "lump-sum (17%)"
             "tax scale"
             )
 
