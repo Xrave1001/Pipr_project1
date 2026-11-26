@@ -57,7 +57,7 @@ class Company:
         """
         Creates instance of class Company
         """
-        if not name:
+        if not name.strip():
             raise Empty_name("Name cannot be empty")
         elif income < 0:
             raise Negative_Money(income)

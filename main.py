@@ -22,19 +22,20 @@ def create_company():
         except Not_a_tax_type:
             print(
                 "Tax type has to belong to:\n"
-                "flat rate\n",
-                "lump-sum (10%)\n",
-                "lump-sum (15%)\n",
-                "lump-sum (17%)\n",
+                "flat rate\n"
+                "lump-sum (10%)\n"
+                "lump-sum (15%)\n"
+                "lump-sum (17%)\n"
                 "tax scale\n"
                 )
         except Empty_name:
             print("Name of company cannot be empty\n")
+        except ValueError:
+            print("Enter a valid number\n")
 
 
 def main():
     print("Welcome to accounting system program\n")
-    companies = []
     not_at_end = True
     while not_at_end:
         try:
@@ -49,6 +50,7 @@ def main():
     not_at_end = True
     while not_at_end:
         try:
+            companies = []
             for num in range(num_of_comp):
                 companies.append(create_company())
             my_accounting = AccountingSystem(companies)
@@ -72,7 +74,7 @@ def main():
 
         elif what_to_do == "2":
             try:
-                search = str(input("Enter a name of company:\n"))
+                search = input("Enter a name of company:\n")
                 print(my_accounting.invoice(search))
             except Company_not_found:
                 print("Not a valid company name.\n")
